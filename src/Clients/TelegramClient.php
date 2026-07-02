@@ -1,0 +1,74 @@
+<?php
+
+namespace SecondBrain\Telegram\Clients;
+
+use Illuminate\Support\Facades\Http;
+use RuntimeException;
+
+class TelegramClient
+{
+    public function __construct(
+        private readonly string $botToken,
+        private readonly string $baseUrl,
+    ) {}
+
+    public function sendMessage(int|string $chatId, string $text, ?array $replyMarkup = null): array
+    {
+        $payload = [
+            'chat_id' => $chatId,
+            'text' => $text,
+        ];
+
+        if (! empty($replyMarkup)) {
+            $payload['reply_markup'] = $replyMarkup;
+        }
+
+        return $this->request('sendMessage', $payload);
+    }
+
+    public function answerCallbackQuery(string $callbackQueryId, ?string $text = null): array
+    {
+        $payload = ['callback_query_id' => $callbackQueryId];
+
+        if (! empty($text)) {
+            $payload['text'] = $text;
+        }
+
+        return $this->request('answerCallbackQuery', $payload);
+    }
+
+    public function setWebhook(string $url, ?string $secretToken = null): array
+    {
+        $payload = ['url' => $url];
+
+        if (! empty($secretToken)) {
+            $payload['secret_token'] = $secretToken;
+        }
+
+        return $this->request('setWebhook', $payload);
+    }
+
+    private function request(string $method, array $payload): array
+    {
+        if (empty($this->botToken)) {
+            throw new RuntimeException('TELEGRAM_BOT_TOKEN is not configured.');
+        }
+
+        $response = Http::post(
+            "{$this->baseUrl}/bot{$this->botToken}/{$method}",
+            $payload,
+        );
+
+        if (! $response->successful()) {
+            throw new RuntimeException('Telegram API error: '.$response->body());
+        }
+
+        $body = $response->json();
+
+        if (! is_array($body) || ($body['ok'] ?? false) !== true) {
+            throw new RuntimeException('Telegram API error: '.$response->body());
+        }
+
+        return $body;
+    }
+}
