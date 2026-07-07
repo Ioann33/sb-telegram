@@ -4,9 +4,11 @@ namespace SecondBrain\Telegram;
 
 use Illuminate\Support\ServiceProvider;
 use SecondBrain\Core\Contracts\ClientNotifierInterface;
+use SecondBrain\Core\Contracts\UserActionHandlerInterface;
 use SecondBrain\Telegram\Clients\TelegramClient;
 use SecondBrain\Telegram\Console\TelegramSetWebhookCommand;
 use SecondBrain\Telegram\Handlers\CallbackQueryHandler;
+use SecondBrain\Telegram\Handlers\NullUserActionHandler;
 use SecondBrain\Telegram\Handlers\TextMessageHandler;
 use SecondBrain\Telegram\Notifications\TelegramClientNotifier;
 use SecondBrain\Telegram\Services\TelegramWebhookService;
@@ -27,6 +29,7 @@ class TelegramServiceProvider extends ServiceProvider
         $this->app->singleton(TelegramWebhookService::class);
         $this->app->singleton(TextMessageHandler::class);
         $this->app->singleton(CallbackQueryHandler::class);
+        $this->app->singletonIf(UserActionHandlerInterface::class, NullUserActionHandler::class);
 
         $this->app->singleton(ClientNotifierInterface::class, TelegramClientNotifier::class);
     }
