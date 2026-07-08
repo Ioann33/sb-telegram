@@ -8,13 +8,15 @@ use SecondBrain\Core\Contracts\UserActionHandlerInterface;
 use SecondBrain\Telegram\Clients\TelegramClient;
 use SecondBrain\Telegram\Console\TelegramSetWebhookCommand;
 use SecondBrain\Telegram\Handlers\CallbackQueryHandler;
-use SecondBrain\Telegram\Handlers\NullUserActionHandler;
+use SecondBrain\Telegram\Handlers\CompositeUserActionHandler;
 use SecondBrain\Telegram\Handlers\TextMessageHandler;
 use SecondBrain\Telegram\Notifications\TelegramClientNotifier;
 use SecondBrain\Telegram\Services\TelegramWebhookService;
 
 class TelegramServiceProvider extends ServiceProvider
 {
+    private const USER_ACTION_HANDLERS_TAG = 'telegram.user-action-handlers';
+
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/telegram.php', 'telegram');
@@ -29,7 +31,12 @@ class TelegramServiceProvider extends ServiceProvider
         $this->app->singleton(TelegramWebhookService::class);
         $this->app->singleton(TextMessageHandler::class);
         $this->app->singleton(CallbackQueryHandler::class);
-        $this->app->singletonIf(UserActionHandlerInterface::class, NullUserActionHandler::class);
+        $this->app->singleton(CompositeUserActionHandler::class, function ($app): CompositeUserActionHandler {
+            return new CompositeUserActionHandler(
+                handlers: $app->tagged(self::USER_ACTION_HANDLERS_TAG),
+            );
+        });
+        $this->app->singleton(UserActionHandlerInterface::class, CompositeUserActionHandler::class);
 
         $this->app->singleton(ClientNotifierInterface::class, TelegramClientNotifier::class);
     }
