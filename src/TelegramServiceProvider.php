@@ -9,6 +9,7 @@ use SecondBrain\Telegram\Clients\TelegramClient;
 use SecondBrain\Telegram\Console\TelegramSetWebhookCommand;
 use SecondBrain\Telegram\Handlers\CallbackQueryHandler;
 use SecondBrain\Telegram\Handlers\CompositeUserActionHandler;
+use SecondBrain\Telegram\Handlers\FeatureMenuActionHandler;
 use SecondBrain\Telegram\Handlers\TextMessageHandler;
 use SecondBrain\Telegram\Notifications\TelegramClientNotifier;
 use SecondBrain\Telegram\Services\TelegramWebhookService;
@@ -31,12 +32,14 @@ class TelegramServiceProvider extends ServiceProvider
         $this->app->singleton(TelegramWebhookService::class);
         $this->app->singleton(TextMessageHandler::class);
         $this->app->singleton(CallbackQueryHandler::class);
+        $this->app->singleton(FeatureMenuActionHandler::class);
         $this->app->singleton(CompositeUserActionHandler::class, function ($app): CompositeUserActionHandler {
             return new CompositeUserActionHandler(
                 handlers: $app->tagged(self::USER_ACTION_HANDLERS_TAG),
             );
         });
         $this->app->singleton(UserActionHandlerInterface::class, CompositeUserActionHandler::class);
+        $this->app->tag(FeatureMenuActionHandler::class, [self::USER_ACTION_HANDLERS_TAG]);
 
         $this->app->singleton(ClientNotifierInterface::class, TelegramClientNotifier::class);
     }

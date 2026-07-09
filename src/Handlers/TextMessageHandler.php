@@ -3,14 +3,18 @@
 namespace SecondBrain\Telegram\Handlers;
 
 use SecondBrain\AI\Services\AIService;
+use SecondBrain\Core\Contracts\Identifiable;
+use SecondBrain\Core\Contracts\UserActionHandlerInterface;
 use SecondBrain\Core\Contracts\UserResolverInterface;
 use SecondBrain\Core\DTOs\MessageDTO;
+use SecondBrain\Core\DTOs\UserActionDTO;
 use SecondBrain\Telegram\Clients\TelegramClient;
 
 class TextMessageHandler
 {
     public function __construct(
         private readonly UserResolverInterface $userResolver,
+        private readonly UserActionHandlerInterface $userActionHandler,
         private readonly AIService $aiService,
         private readonly TelegramClient $telegramClient,
     ) {}
@@ -38,6 +42,14 @@ class TextMessageHandler
             ],
         );
 
+        if ($this->handleCommand($text, $user)) {
+            return;
+        }
+
+        if ($this->handleWizardInput($text, $user)) {
+            return;
+        }
+
         $reply = $this->aiService->chat(
             [new MessageDTO('user', $text)],
         );
@@ -57,5 +69,49 @@ class TextMessageHandler
         }
 
         return isset($from['username']) ? '@'.$from['username'] : null;
+    }
+
+    private function handleCommand(string $text, Identifiable $user): bool
+    {
+        $normalized = trim($text);
+        $commandToken = strtok($normalized, ' ');
+        $command = mb_strtolower((string) $commandToken);
+
+        return match ($command) {
+            '/start', '/menu' => $this->userActionHandler->handle(new UserActionDTO(
+                user: $user,
+                action: 'app:menu:start',
+            )),
+            '/commands', '/help' => $this->userActionHandler->handle(new UserActionDTO(
+                user: $user,
+                action: 'app:menu:commands',
+            )),
+            '/trading' => $this->userActionHandler->handle(new UserActionDTO(
+                user: $user,
+                action: 'app:feature:trading',
+            )),
+            '/b2b' => $this->userActionHandler->handle(new UserActionDTO(
+                user: $user,
+                action: 'app:feature:b2b',
+            )),
+            '/p2p', '/p2p_sub' => $this->userActionHandler->handle(new UserActionDTO(
+                user: $user,
+                action: 'trading:p2p:wizard:start',
+            )),
+            '/p2p_list', '/p2p_subs' => $this->userActionHandler->handle(new UserActionDTO(
+                user: $user,
+                action: 'trading:p2p:list',
+            )),
+            default => false,
+        };
+    }
+
+    private function handleWizardInput(string $text, Identifiable $user): bool
+    {
+        return $this->userActionHandler->handle(new UserActionDTO(
+            user: $user,
+            action: 'trading:p2p:wizard:text-input',
+            payload: $text,
+        ));
     }
 }

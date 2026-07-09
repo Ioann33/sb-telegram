@@ -37,6 +37,33 @@ class TelegramClient
         return $this->request('answerCallbackQuery', $payload);
     }
 
+    public function editMessageText(
+        int|string $chatId,
+        int $messageId,
+        string $text,
+        ?array $replyMarkup = null,
+    ): array {
+        $payload = [
+            'chat_id' => $chatId,
+            'message_id' => $messageId,
+            'text' => $text,
+        ];
+
+        if (! empty($replyMarkup)) {
+            $payload['reply_markup'] = $replyMarkup;
+        }
+
+        return $this->request('editMessageText', $payload);
+    }
+
+    public function deleteMessage(int|string $chatId, int $messageId): array
+    {
+        return $this->request('deleteMessage', [
+            'chat_id' => $chatId,
+            'message_id' => $messageId,
+        ]);
+    }
+
     public function setWebhook(string $url, ?string $secretToken = null): array
     {
         $payload = ['url' => $url];

@@ -2,6 +2,7 @@
 
 namespace SecondBrain\Telegram\Handlers;
 
+use RuntimeException;
 use SecondBrain\Core\Contracts\UserActionHandlerInterface;
 use SecondBrain\Core\Contracts\UserResolverInterface;
 use SecondBrain\Core\DTOs\UserActionDTO;
@@ -21,6 +22,7 @@ class CallbackQueryHandler
         $callbackData = trim((string) ($callbackQuery['data'] ?? ''));
         $from = is_array($callbackQuery['from'] ?? null) ? $callbackQuery['from'] : [];
         $chatId = (int) data_get($callbackQuery, 'message.chat.id');
+        $messageId = (int) data_get($callbackQuery, 'message.message_id');
 
         if (empty($callbackQueryId) || empty($callbackData)) {
             return;
@@ -48,9 +50,22 @@ class CallbackQueryHandler
             action: $callbackData,
         ));
 
+        if ($handled && $this->shouldDeleteSourceMessage($callbackData) && $chatId > 0 && $messageId > 0) {
+            try {
+                $this->telegramClient->deleteMessage($chatId, $messageId);
+            } catch (RuntimeException) {
+                // Keep callback flow healthy even if message was already removed.
+            }
+        }
+
         $this->telegramClient->answerCallbackQuery(
             $callbackQueryId,
             $handled ? 'Done.' : 'Action not supported yet.',
         );
+    }
+
+    private function shouldDeleteSourceMessage(string $callbackData): bool
+    {
+        return preg_match('/^trading:p2p:sub:\d+:delete$/', $callbackData) === 1;
     }
 }
