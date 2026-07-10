@@ -6,6 +6,7 @@ use Illuminate\Support\ServiceProvider;
 use SecondBrain\Core\Contracts\ClientNotifierInterface;
 use SecondBrain\Core\Contracts\UserActionHandlerInterface;
 use SecondBrain\Telegram\Clients\TelegramClient;
+use SecondBrain\Telegram\Console\TelegramSetCommandsCommand;
 use SecondBrain\Telegram\Console\TelegramSetWebhookCommand;
 use SecondBrain\Telegram\Handlers\CallbackQueryHandler;
 use SecondBrain\Telegram\Handlers\CompositeUserActionHandler;
@@ -51,6 +52,7 @@ class TelegramServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->commands([
                 TelegramSetWebhookCommand::class,
+                TelegramSetCommandsCommand::class,
             ]);
         }
     }

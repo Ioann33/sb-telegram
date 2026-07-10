@@ -10,8 +10,18 @@ use Tests\TestCase;
 
 class FeatureMenuActionHandlerTest extends TestCase
 {
-    public function test_start_menu_action_is_handled_and_notified(): void
+    public function test_start_menu_action_shows_greeting_and_reply_keyboard(): void
     {
+        config()->set('telegram.menu', [
+            'features' => [
+                ['label' => '📈 Trading', 'action' => 'app:feature:trading'],
+                ['label' => '💸 B2B', 'action' => 'app:feature:b2b'],
+            ],
+            'keyboard' => [
+                ['app:feature:trading', 'app:feature:b2b'],
+            ],
+        ]);
+
         $user = $this->user(101);
         $notifier = $this->createMock(ClientNotifierInterface::class);
         $handler = new FeatureMenuActionHandler($notifier);
@@ -21,14 +31,18 @@ class FeatureMenuActionHandlerTest extends TestCase
             ->with(
                 $user,
                 $this->callback(function ($message): bool {
-                    return str_contains((string) $message->text, 'Choose feature:')
-                        && (($message->inlineButtons[0]['callback_data'] ?? null) === 'app:feature:trading');
+                    return str_contains((string) $message->text, '👋 Hello, Ioann!')
+                        && str_contains((string) $message->text, 'Choose feature:')
+                        && $message->inlineButtons === []
+                        && $message->replyButtons === [['📈 Trading', '💸 B2B']]
+                        && $message->editInPlace === true;
                 }),
             );
 
         $this->assertTrue($handler->handle(new UserActionDTO(
             user: $user,
             action: 'app:menu:start',
+            payload: 'Ioann',
         )));
     }
 

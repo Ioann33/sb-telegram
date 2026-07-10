@@ -64,6 +64,23 @@ class TelegramClient
         return $this->request('editMessageText', $payload);
     }
 
+    public function editMessageReplyMarkup(
+        int|string $chatId,
+        int $messageId,
+        ?array $replyMarkup = null,
+    ): array {
+        $payload = [
+            'chat_id' => $chatId,
+            'message_id' => $messageId,
+        ];
+
+        if (! empty($replyMarkup)) {
+            $payload['reply_markup'] = $replyMarkup;
+        }
+
+        return $this->request('editMessageReplyMarkup', $payload);
+    }
+
     public function deleteMessage(int|string $chatId, int $messageId): array
     {
         return $this->request('deleteMessage', [
@@ -81,6 +98,14 @@ class TelegramClient
         }
 
         return $this->request('setWebhook', $payload);
+    }
+
+    /** @param  list<array{command: string, description: string}>  $commands */
+    public function setMyCommands(array $commands): array
+    {
+        return $this->request('setMyCommands', [
+            'commands' => $commands,
+        ]);
     }
 
     private function request(string $method, array $payload): array

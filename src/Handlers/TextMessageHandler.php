@@ -9,6 +9,7 @@ use SecondBrain\Core\Contracts\UserResolverInterface;
 use SecondBrain\Core\DTOs\MessageDTO;
 use SecondBrain\Core\DTOs\UserActionDTO;
 use SecondBrain\Telegram\Clients\TelegramClient;
+use SecondBrain\Telegram\Support\TelegramFeatureMenu;
 
 class TextMessageHandler
 {
@@ -29,6 +30,7 @@ class TextMessageHandler
 
         $chatId = (int) data_get($message, 'chat.id');
         $from = is_array($message['from'] ?? null) ? $message['from'] : [];
+        $displayName = $this->displayName($from);
 
         $user = $this->userResolver->findOrCreateForProvider(
             provider: 'telegram',
@@ -38,11 +40,15 @@ class TextMessageHandler
                 'username' => $from['username'] ?? null,
                 'first_name' => $from['first_name'] ?? null,
                 'last_name' => $from['last_name'] ?? null,
-                'name' => $this->displayName($from),
+                'name' => $displayName,
             ],
         );
 
-        if ($this->handleCommand($text, $user)) {
+        if ($this->handleCommand($text, $user, $displayName)) {
+            return;
+        }
+
+        if ($this->handleFeatureButton($text, $user)) {
             return;
         }
 
@@ -71,7 +77,7 @@ class TextMessageHandler
         return isset($from['username']) ? '@'.$from['username'] : null;
     }
 
-    private function handleCommand(string $text, Identifiable $user): bool
+    private function handleCommand(string $text, Identifiable $user, ?string $displayName): bool
     {
         $normalized = trim($text);
         $commandToken = strtok($normalized, ' ');
@@ -81,6 +87,7 @@ class TextMessageHandler
             '/start', '/menu' => $this->userActionHandler->handle(new UserActionDTO(
                 user: $user,
                 action: 'app:menu:start',
+                payload: $displayName,
             )),
             '/commands', '/help' => $this->userActionHandler->handle(new UserActionDTO(
                 user: $user,
@@ -104,6 +111,20 @@ class TextMessageHandler
             )),
             default => false,
         };
+    }
+
+    private function handleFeatureButton(string $text, Identifiable $user): bool
+    {
+        $action = TelegramFeatureMenu::actionForLabel($text);
+
+        if ($action === null) {
+            return false;
+        }
+
+        return $this->userActionHandler->handle(new UserActionDTO(
+            user: $user,
+            action: $action,
+        ));
     }
 
     private function handleWizardInput(string $text, Identifiable $user): bool

@@ -1,0 +1,25 @@
+<?php
+
+namespace SecondBrain\Telegram\Tests\Unit;
+
+use SecondBrain\Telegram\Support\TelegramInteractiveMessageStore;
+use Tests\TestCase;
+
+class TelegramInteractiveMessageStoreTest extends TestCase
+{
+    public function test_remembers_and_returns_message_id(): void
+    {
+        TelegramInteractiveMessageStore::remember(55, 9001);
+
+        $this->assertSame(9001, TelegramInteractiveMessageStore::get(55));
+    }
+
+    public function test_should_sync_for_trading_navigation_callbacks(): void
+    {
+        $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('app:menu:start'));
+        $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('app:feature:trading'));
+        $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:alerts:menu'));
+        $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:alerts:toggle:1h'));
+        $this->assertFalse(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:signal:1:watch'));
+    }
+}
