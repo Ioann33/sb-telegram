@@ -45,6 +45,8 @@ class CallbackQueryHandler
             ],
         );
 
+        $this->telegramClient->answerCallbackQuery($callbackQueryId);
+
         $handled = $this->userActionHandler->handle(new UserActionDTO(
             user: $user,
             action: $callbackData,
@@ -57,11 +59,6 @@ class CallbackQueryHandler
                 // Keep callback flow healthy even if message was already removed.
             }
         }
-
-        $this->telegramClient->answerCallbackQuery(
-            $callbackQueryId,
-            $handled ? 'Done.' : 'Action not supported yet.',
-        );
     }
 
     private function shouldDeleteSourceMessage(string $callbackData): bool

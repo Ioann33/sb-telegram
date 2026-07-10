@@ -34,7 +34,15 @@ class TelegramClient
             $payload['text'] = $text;
         }
 
-        return $this->request('answerCallbackQuery', $payload);
+        try {
+            return $this->request('answerCallbackQuery', $payload);
+        } catch (RuntimeException $exception) {
+            if ($this->isExpiredCallbackQueryError($exception)) {
+                return ['ok' => false];
+            }
+
+            throw $exception;
+        }
     }
 
     public function editMessageText(
@@ -97,5 +105,11 @@ class TelegramClient
         }
 
         return $body;
+    }
+
+    private function isExpiredCallbackQueryError(RuntimeException $exception): bool
+    {
+        return str_contains($exception->getMessage(), 'query is too old')
+            || str_contains($exception->getMessage(), 'query ID is invalid');
     }
 }
