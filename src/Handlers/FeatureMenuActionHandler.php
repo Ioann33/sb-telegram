@@ -61,7 +61,7 @@ class FeatureMenuActionHandler implements UserActionHandlerInterface
         $this->notifier->notify(
             $action->user,
             new ClientMessageDTO(
-                text: "📈 Trading:\nSubscribe to timeframes to receive market analysis and trade recommendations.",
+                text: "📈 Trading:\nSubscribe to timeframes to receive market analysis and trade recommendations for BTC Features (Binance)",
                 inlineButtons: [
                     ['text' => '🔔 Market Alerts', 'callback_data' => 'trading:alerts:menu'],
                     ['text' => '◀️ Back', 'callback_data' => 'app:menu:start'],
