@@ -9,10 +9,10 @@ final class TelegramFeatureMenu
         $name = trim((string) ($displayName ?? ''));
 
         if ($name === '') {
-            return "👋 Hello!\n\nChoose feature:";
+            return "👋 Hello!\n\nChoose feature 👇";
         }
 
-        return "👋 Hello, {$name}!\n\nChoose feature:";
+        return "👋 Hello, {$name}!\n\nChoose feature 👇";
     }
 
     /** @return list<list<string>> */

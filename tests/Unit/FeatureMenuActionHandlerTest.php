@@ -32,7 +32,7 @@ class FeatureMenuActionHandlerTest extends TestCase
                 $user,
                 $this->callback(function ($message): bool {
                     return str_contains((string) $message->text, '👋 Hello, Ioann!')
-                        && str_contains((string) $message->text, 'Choose feature:')
+                        && str_contains((string) $message->text, 'Choose feature 👇')
                         && $message->inlineButtons === []
                         && $message->replyButtons === [['📈 Trading', '💸 B2B']]
                         && $message->editInPlace === true;

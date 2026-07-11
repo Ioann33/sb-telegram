@@ -121,7 +121,7 @@ class TelegramClientNotifier implements ClientNotifierInterface
             return true;
         }
 
-        return str_contains($message->text, 'Choose feature:')
+        return str_contains($message->text, 'Choose feature 👇')
             || str_starts_with($message->text, 'P2P wizard (step ')
             || str_starts_with($message->text, 'P2P wizard: confirm')
             || str_starts_with($message->text, 'Available commands:')

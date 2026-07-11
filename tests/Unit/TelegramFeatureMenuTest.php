@@ -10,7 +10,7 @@ class TelegramFeatureMenuTest extends TestCase
     public function test_greeting_uses_display_name_when_available(): void
     {
         $this->assertSame(
-            "👋 Hello, Ioann!\n\nChoose feature:",
+            "👋 Hello, Ioann!\n\nChoose feature 👇",
             TelegramFeatureMenu::greetingText('Ioann'),
         );
     }
@@ -18,7 +18,7 @@ class TelegramFeatureMenuTest extends TestCase
     public function test_greeting_falls_back_without_display_name(): void
     {
         $this->assertSame(
-            "👋 Hello!\n\nChoose feature:",
+            "👋 Hello!\n\nChoose feature 👇",
             TelegramFeatureMenu::greetingText(null),
         );
     }
