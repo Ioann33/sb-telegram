@@ -98,6 +98,7 @@ class TelegramClientNotifier implements ClientNotifierInterface
                     fn (array $button): array => array_filter([
                         'text' => $button['text'],
                         'callback_data' => $button['callback_data'] ?? null,
+                        'url' => $button['url'] ?? null,
                     ]),
                     $row,
                 ),
