@@ -62,6 +62,44 @@ class WebhookTest extends TestCase
         });
     }
 
+    public function test_text_message_replies_with_fallback_when_ai_request_fails(): void
+    {
+        Http::fake([
+            'api.telegram.org/*' => Http::response(['ok' => true, 'result' => []]),
+        ]);
+
+        $this->mock(AIService::class, function ($mock): void {
+            $mock->shouldReceive('chat')
+                ->once()
+                ->andThrow(new \RuntimeException('Gemini request failed: timeout'));
+        });
+
+        $payload = [
+            'update_id' => 2,
+            'message' => [
+                'message_id' => 11,
+                'from' => [
+                    'id' => 424242,
+                    'first_name' => 'Test',
+                    'username' => 'tester',
+                ],
+                'chat' => [
+                    'id' => 424242,
+                    'type' => 'private',
+                ],
+                'text' => 'Hello bot',
+            ],
+        ];
+
+        $this->postJson('/telegram/webhook', $payload)->assertOk();
+
+        Http::assertSent(function ($request): bool {
+            return str_contains($request->url(), 'sendMessage')
+                && $request['text'] === 'Сервис временно недоступен. Попробуйте позже.'
+                && (int) $request['chat_id'] === 424242;
+        });
+    }
+
     public function test_webhook_rejects_invalid_secret_token(): void
     {
         config()->set('telegram.webhook_secret', 'expected-secret');

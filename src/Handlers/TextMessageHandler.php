@@ -2,6 +2,7 @@
 
 namespace SecondBrain\Telegram\Handlers;
 
+use Illuminate\Support\Facades\Log;
 use SecondBrain\AI\Services\AIService;
 use SecondBrain\Core\Contracts\Identifiable;
 use SecondBrain\Core\Contracts\UserActionHandlerInterface;
@@ -56,9 +57,18 @@ class TextMessageHandler
             return;
         }
 
-        $reply = $this->aiService->chat(
-            [new MessageDTO('user', $text)],
-        );
+        try {
+            $reply = $this->aiService->chat(
+                [new MessageDTO('user', $text)],
+            );
+        } catch (\Throwable $e) {
+            Log::error('AI chat request failed for Telegram message.', [
+                'chat_id' => $chatId,
+                'exception' => $e,
+            ]);
+
+            $reply = 'Сервис временно недоступен. Попробуйте позже.';
+        }
 
         $this->telegramClient->sendMessage($chatId, $reply);
     }
