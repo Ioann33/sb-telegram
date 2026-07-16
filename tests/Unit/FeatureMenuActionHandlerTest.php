@@ -46,6 +46,32 @@ class FeatureMenuActionHandlerTest extends TestCase
         )));
     }
 
+    public function test_trading_menu_action_shows_snapshot_and_alert_buttons(): void
+    {
+        $user = $this->user(103);
+        $notifier = $this->createMock(ClientNotifierInterface::class);
+        $handler = new FeatureMenuActionHandler($notifier);
+
+        $notifier->expects($this->once())
+            ->method('notify')
+            ->with(
+                $user,
+                $this->callback(function ($message): bool {
+                    return str_contains((string) $message->text, '📈 Trading:')
+                        && str_contains((string) $message->text, 'fresh BTC snapshot')
+                        && (($message->inlineButtons[0]['callback_data'] ?? null) === 'trading:alerts:menu')
+                        && (($message->inlineButtons[1]['callback_data'] ?? null) === 'trading:snapshot:menu')
+                        && (($message->inlineButtons[2]['callback_data'] ?? null) === 'app:menu:start')
+                        && $message->editInPlace === true;
+                }),
+            );
+
+        $this->assertTrue($handler->handle(new UserActionDTO(
+            user: $user,
+            action: 'app:feature:trading',
+        )));
+    }
+
     public function test_unknown_action_is_not_handled(): void
     {
         $notifier = $this->createMock(ClientNotifierInterface::class);

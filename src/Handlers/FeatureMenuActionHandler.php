@@ -61,9 +61,10 @@ class FeatureMenuActionHandler implements UserActionHandlerInterface
         $this->notifier->notify(
             $action->user,
             new ClientMessageDTO(
-                text: "📈 Trading:\nSubscribe to timeframes to receive market analysis and trade recommendations for BTC Features (Binance)",
+                text: "📈 Trading:\nSubscribe to timeframes to receive market analysis, trade recommendations, or request a fresh BTC snapshot in Telegram.",
                 inlineButtons: [
                     ['text' => '🔔 Market Alerts', 'callback_data' => 'trading:alerts:menu'],
+                    ['text' => '📸 Fresh Snapshot', 'callback_data' => 'trading:snapshot:menu'],
                     ['text' => '◀️ Back', 'callback_data' => 'app:menu:start'],
                 ],
                 editInPlace: true,

@@ -36,7 +36,8 @@ final class TelegramInteractiveMessageStore
     public static function shouldSyncFromCallback(string $callbackData): bool
     {
         return str_starts_with($callbackData, 'app:')
-            || str_starts_with($callbackData, 'trading:alerts:');
+            || str_starts_with($callbackData, 'trading:alerts:')
+            || str_starts_with($callbackData, 'trading:snapshot:');
     }
 
     private static function key(int $userId): string
