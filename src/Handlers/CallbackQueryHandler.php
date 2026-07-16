@@ -71,7 +71,7 @@ class CallbackQueryHandler
 
     private function shouldDeleteSourceMessage(string $callbackData): bool
     {
-        return preg_match('/^trading:p2p:sub:\d+:delete$/', $callbackData) === 1;
+        return preg_match('/^trading:(?:p2p|price):sub:\d+:delete$/', $callbackData) === 1;
     }
 
     private function displayName(array $from): ?string

@@ -61,7 +61,8 @@ class FeatureMenuActionHandlerTest extends TestCase
                         && str_contains((string) $message->text, 'fresh BTC snapshot')
                         && (($message->inlineButtons[0]['callback_data'] ?? null) === 'trading:alerts:menu')
                         && (($message->inlineButtons[1]['callback_data'] ?? null) === 'trading:snapshot:menu')
-                        && (($message->inlineButtons[2]['callback_data'] ?? null) === 'app:menu:start')
+                        && (($message->inlineButtons[2]['callback_data'] ?? null) === 'trading:price:menu')
+                        && (($message->inlineButtons[3]['callback_data'] ?? null) === 'app:menu:start')
                         && $message->editInPlace === true;
                 }),
             );

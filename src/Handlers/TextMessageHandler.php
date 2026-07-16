@@ -119,6 +119,14 @@ class TextMessageHandler
                 user: $user,
                 action: 'trading:p2p:list',
             )),
+            '/price', '/price_alert' => $this->userActionHandler->handle(new UserActionDTO(
+                user: $user,
+                action: 'trading:price:wizard:start',
+            )),
+            '/price_list', '/price_alerts' => $this->userActionHandler->handle(new UserActionDTO(
+                user: $user,
+                action: 'trading:price:list',
+            )),
             default => false,
         };
     }
@@ -139,6 +147,14 @@ class TextMessageHandler
 
     private function handleWizardInput(string $text, Identifiable $user): bool
     {
+        if ($this->userActionHandler->handle(new UserActionDTO(
+            user: $user,
+            action: 'trading:price:wizard:text-input',
+            payload: $text,
+        ))) {
+            return true;
+        }
+
         return $this->userActionHandler->handle(new UserActionDTO(
             user: $user,
             action: 'trading:p2p:wizard:text-input',
