@@ -127,6 +127,8 @@ class TelegramClientNotifier implements ClientNotifierInterface
             || str_starts_with($message->text, 'P2P wizard: confirm')
             || str_starts_with($message->text, 'Price alert wizard (step ')
             || str_starts_with($message->text, 'Price alert wizard: confirm')
+            || str_starts_with($message->text, 'Candle close alert wizard (step ')
+            || str_starts_with($message->text, 'Candle close alert wizard: confirm')
             || str_starts_with($message->text, '🔔 Price cross alerts')
             || str_starts_with($message->text, '📋 Price alerts:')
             || str_starts_with($message->text, 'Available commands:')

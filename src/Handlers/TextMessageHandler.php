@@ -121,7 +121,7 @@ class TextMessageHandler
             )),
             '/price', '/price_alert' => $this->userActionHandler->handle(new UserActionDTO(
                 user: $user,
-                action: 'trading:price:wizard:start',
+                action: 'trading:price:menu',
             )),
             '/price_list', '/price_alerts' => $this->userActionHandler->handle(new UserActionDTO(
                 user: $user,
@@ -147,6 +147,14 @@ class TextMessageHandler
 
     private function handleWizardInput(string $text, Identifiable $user): bool
     {
+        if ($this->userActionHandler->handle(new UserActionDTO(
+            user: $user,
+            action: 'trading:price:close:wizard:text-input',
+            payload: $text,
+        ))) {
+            return true;
+        }
+
         if ($this->userActionHandler->handle(new UserActionDTO(
             user: $user,
             action: 'trading:price:wizard:text-input',

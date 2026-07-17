@@ -24,6 +24,7 @@ class TelegramInteractiveMessageStoreTest extends TestCase
         $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:snapshot:run:1h'));
         $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:price:menu'));
         $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:price:wizard:direction:cross_up'));
+        $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:price:close:wizard:direction:cross_up'));
         $this->assertFalse(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:signal:1:watch'));
     }
 }
