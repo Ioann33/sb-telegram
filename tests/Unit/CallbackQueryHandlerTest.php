@@ -12,21 +12,66 @@ use Tests\TestCase;
 
 class CallbackQueryHandlerTest extends TestCase
 {
-    public function test_p2p_delete_callback_deletes_source_message_when_action_is_handled(): void
+    public function test_signal_watch_callback_removes_inline_keyboard(): void
+    {
+        $this->handleCallback(
+            callbackData: 'trading:signal:9:watch',
+            actionHandled: true,
+            expectRemoveInlineKeyboard: true,
+        );
+    }
+
+    public function test_signal_entered_callback_removes_inline_keyboard(): void
+    {
+        $this->handleCallback(
+            callbackData: 'trading:signal:9:entered',
+            actionHandled: true,
+            expectRemoveInlineKeyboard: true,
+        );
+    }
+
+    public function test_signal_direction_long_callback_removes_inline_keyboard(): void
+    {
+        $this->handleCallback(
+            callbackData: 'trading:signal:9:direction:long',
+            actionHandled: true,
+            expectRemoveInlineKeyboard: true,
+        );
+    }
+
+    public function test_signal_skip_callback_removes_inline_keyboard(): void
+    {
+        $this->handleCallback(
+            callbackData: 'trading:signal:9:skip',
+            actionHandled: true,
+            expectRemoveInlineKeyboard: true,
+        );
+    }
+
+    public function test_signal_watch_callback_does_not_remove_inline_keyboard_when_action_is_not_handled(): void
+    {
+        $this->handleCallback(
+            callbackData: 'trading:signal:9:watch',
+            actionHandled: false,
+            expectRemoveInlineKeyboard: false,
+        );
+    }
+
+    public function test_p2p_delete_callback_does_not_delete_source_message(): void
     {
         $this->handleCallback(
             callbackData: 'trading:p2p:sub:5:delete',
             actionHandled: true,
-            expectDeleteMessage: true,
+            expectDeleteMessage: false,
         );
     }
 
-    public function test_price_delete_callback_deletes_source_message_when_action_is_handled(): void
+    public function test_price_delete_callback_does_not_delete_source_message(): void
     {
         $this->handleCallback(
             callbackData: 'trading:price:sub:3:delete',
             actionHandled: true,
-            expectDeleteMessage: true,
+            expectDeleteMessage: false,
         );
     }
 
@@ -70,7 +115,8 @@ class CallbackQueryHandlerTest extends TestCase
     private function handleCallback(
         string $callbackData,
         bool $actionHandled,
-        bool $expectDeleteMessage,
+        bool $expectDeleteMessage = false,
+        bool $expectRemoveInlineKeyboard = false,
         int $chatId = 424242,
         int $messageId = 9001,
     ): void {
@@ -94,14 +140,21 @@ class CallbackQueryHandlerTest extends TestCase
             ->method('handle')
             ->with($this->callback(function (UserActionDTO $action) use ($user, $callbackData): bool {
                 return $action->user === $user
-                    && $action->action === $callbackData;
+                    && $action->action === $callbackData
+                    && ($action->callback?->queryId ?? null) === 'callback-query-id';
             }))
-            ->willReturn($actionHandled);
+            ->willReturnCallback(function (UserActionDTO $action) use ($actionHandled): bool {
+                if ($action->callback !== null) {
+                    $action->callback->toast = 'Session expired';
+                }
+
+                return $actionHandled;
+            });
 
         $telegramClient = $this->createMock(TelegramClient::class);
         $telegramClient->expects($this->once())
             ->method('answerCallbackQuery')
-            ->with('callback-query-id');
+            ->with('callback-query-id', $this->anything());
 
         if ($expectDeleteMessage) {
             $telegramClient->expects($this->once())
@@ -109,6 +162,14 @@ class CallbackQueryHandlerTest extends TestCase
                 ->with($chatId, $messageId);
         } else {
             $telegramClient->expects($this->never())->method('deleteMessage');
+        }
+
+        if ($expectRemoveInlineKeyboard) {
+            $telegramClient->expects($this->once())
+                ->method('removeInlineKeyboard')
+                ->with($chatId, $messageId);
+        } else {
+            $telegramClient->expects($this->never())->method('removeInlineKeyboard');
         }
 
         $handler = new CallbackQueryHandler(

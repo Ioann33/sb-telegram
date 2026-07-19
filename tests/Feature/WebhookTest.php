@@ -4,7 +4,6 @@ namespace SecondBrain\Telegram\Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
-use SecondBrain\AI\Services\AIService;
 use Tests\TestCase;
 
 class WebhookTest extends TestCase
@@ -19,17 +18,11 @@ class WebhookTest extends TestCase
         config()->set('telegram.webhook_secret', '');
     }
 
-    public function test_text_message_creates_user_and_replies_via_telegram(): void
+    public function test_text_message_creates_user_and_replies_with_invalid_input(): void
     {
         Http::fake([
             'api.telegram.org/*' => Http::response(['ok' => true, 'result' => []]),
         ]);
-
-        $this->mock(AIService::class, function ($mock): void {
-            $mock->shouldReceive('chat')
-                ->once()
-                ->andReturn('AI reply');
-        });
 
         $payload = [
             'update_id' => 1,
@@ -57,22 +50,25 @@ class WebhookTest extends TestCase
 
         Http::assertSent(function ($request): bool {
             return str_contains($request->url(), 'sendMessage')
-                && $request['text'] === 'AI reply'
+                && $request['text'] === __('trading.telegram.invalid_input', [], 'en')
                 && (int) $request['chat_id'] === 424242;
         });
     }
 
-    public function test_text_message_replies_with_fallback_when_ai_request_fails(): void
+    public function test_start_command_does_not_send_invalid_input(): void
     {
         Http::fake([
             'api.telegram.org/*' => Http::response(['ok' => true, 'result' => []]),
         ]);
 
-        $this->mock(AIService::class, function ($mock): void {
-            $mock->shouldReceive('chat')
-                ->once()
-                ->andThrow(new \RuntimeException('Gemini request failed: timeout'));
-        });
+        config()->set('telegram.menu', [
+            'features' => [
+                ['label' => '📈 Trading', 'action' => 'app:feature:trading'],
+            ],
+            'keyboard' => [
+                ['app:feature:trading'],
+            ],
+        ]);
 
         $payload = [
             'update_id' => 2,
@@ -87,7 +83,7 @@ class WebhookTest extends TestCase
                     'id' => 424242,
                     'type' => 'private',
                 ],
-                'text' => 'Hello bot',
+                'text' => '/start',
             ],
         ];
 
@@ -95,8 +91,7 @@ class WebhookTest extends TestCase
 
         Http::assertSent(function ($request): bool {
             return str_contains($request->url(), 'sendMessage')
-                && $request['text'] === 'Сервис временно недоступен. Попробуйте позже.'
-                && (int) $request['chat_id'] === 424242;
+                && $request['text'] !== __('trading.telegram.invalid_input', [], 'en');
         });
     }
 
@@ -124,10 +119,6 @@ class WebhookTest extends TestCase
     public function test_webhook_ignores_non_text_updates(): void
     {
         Http::fake();
-
-        $this->mock(AIService::class, function ($mock): void {
-            $mock->shouldNotReceive('chat');
-        });
 
         $this->postJson('/telegram/webhook', [
             'message' => [

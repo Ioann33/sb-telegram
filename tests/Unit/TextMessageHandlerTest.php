@@ -1,0 +1,62 @@
+<?php
+
+namespace SecondBrain\Telegram\Tests\Unit;
+
+use SecondBrain\Core\Contracts\Identifiable;
+use SecondBrain\Core\Contracts\UserActionHandlerInterface;
+use SecondBrain\Core\Contracts\UserLocaleResolverInterface;
+use SecondBrain\Core\Contracts\UserResolverInterface;
+use SecondBrain\Telegram\Clients\TelegramClient;
+use SecondBrain\Telegram\Handlers\TextMessageHandler;
+use Tests\TestCase;
+
+class TextMessageHandlerTest extends TestCase
+{
+    public function test_unrecognized_text_sends_invalid_input_message_instead_of_ai(): void
+    {
+        $user = $this->user(9);
+
+        $userResolver = $this->createMock(UserResolverInterface::class);
+        $userResolver->method('findOrCreateForProvider')->willReturn($user);
+
+        $userActionHandler = $this->createMock(UserActionHandlerInterface::class);
+        $userActionHandler->method('handle')->willReturn(false);
+
+        $localeResolver = $this->createMock(UserLocaleResolverInterface::class);
+        $localeResolver->method('forRecipient')->willReturn('ru');
+
+        $telegramClient = $this->createMock(TelegramClient::class);
+        $telegramClient->expects($this->once())
+            ->method('sendMessage')
+            ->with(
+                424242,
+                __('trading.telegram.invalid_input', [], 'ru'),
+            );
+
+        $handler = new TextMessageHandler(
+            userResolver: $userResolver,
+            userActionHandler: $userActionHandler,
+            localeResolver: $localeResolver,
+            telegramClient: $telegramClient,
+        );
+
+        $handler->handle([
+            'text' => 'hello bot',
+            'chat' => ['id' => 424242],
+            'from' => ['id' => 424242, 'first_name' => 'Test'],
+        ]);
+    }
+
+    private function user(int $id): Identifiable
+    {
+        return new class($id) implements Identifiable
+        {
+            public function __construct(private readonly int $id) {}
+
+            public function getId(): int
+            {
+                return $this->id;
+            }
+        };
+    }
+}

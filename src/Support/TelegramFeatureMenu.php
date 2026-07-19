@@ -4,19 +4,18 @@ namespace SecondBrain\Telegram\Support;
 
 final class TelegramFeatureMenu
 {
-    public static function greetingText(?string $displayName): string
+    public static function greetingText(?string $displayName, string $locale = 'en'): string
     {
         $name = trim((string) ($displayName ?? ''));
 
         if ($name === '') {
-            return "👋 Hello!\n\nChoose feature 👇";
+            return (string) __('trading.menu.greeting', [], $locale);
         }
 
-        return "👋 Hello, {$name}!\n\nChoose feature 👇";
+        return (string) __('trading.menu.greeting_named', ['name' => $name], $locale);
     }
 
-    /** @return list<list<string>> */
-    public static function replyKeyboardRows(): array
+    public static function replyKeyboardRows(string $locale = 'en'): array
     {
         $features = self::features();
 
@@ -27,12 +26,10 @@ final class TelegramFeatureMenu
         $configuredRows = config('telegram.menu.keyboard', null);
 
         if (! is_array($configuredRows) || $configuredRows === []) {
-            return [array_column($features, 'label')];
-        }
-
-        $labelsByAction = [];
-        foreach ($features as $feature) {
-            $labelsByAction[$feature['action']] = $feature['label'];
+            return [array_map(
+                static fn (array $feature): string => self::featureLabel($feature['action'], $locale, $feature['label'] ?? null),
+                $features,
+            )];
         }
 
         $normalizedRows = [];
@@ -51,15 +48,23 @@ final class TelegramFeatureMenu
                     continue;
                 }
 
-                if (isset($labelsByAction[$value])) {
-                    $labels[] = $labelsByAction[$value];
+                $feature = self::featureByAction($value);
+
+                if ($feature !== null) {
+                    $labels[] = self::featureLabel($feature['action'], $locale, $feature['label'] ?? null);
 
                     continue;
                 }
 
-                foreach ($features as $feature) {
-                    if ($feature['label'] === $value) {
-                        $labels[] = $feature['label'];
+                foreach ($features as $configuredFeature) {
+                    $configuredLabel = self::featureLabel(
+                        $configuredFeature['action'],
+                        $locale,
+                        $configuredFeature['label'] ?? null,
+                    );
+
+                    if ($configuredLabel === $value || ($configuredFeature['label'] ?? null) === $value) {
+                        $labels[] = $configuredLabel;
 
                         continue 2;
                     }
@@ -71,16 +76,32 @@ final class TelegramFeatureMenu
             }
         }
 
-        return $normalizedRows !== [] ? $normalizedRows : [array_column($features, 'label')];
+        if ($normalizedRows === []) {
+            return [array_map(
+                static fn (array $feature): string => self::featureLabel($feature['action'], $locale, $feature['label'] ?? null),
+                $features,
+            )];
+        }
+
+        return $normalizedRows;
     }
 
-    public static function actionForLabel(string $label): ?string
+    /** @param list<string> $supportedLocales */
+    public static function actionForLabel(string $label, array $supportedLocales = ['en']): ?string
     {
         $normalizedLabel = trim($label);
 
-        foreach (self::features() as $feature) {
-            if ($feature['label'] === $normalizedLabel) {
-                return $feature['action'];
+        foreach ($supportedLocales as $locale) {
+            foreach (self::features() as $feature) {
+                $featureLabel = self::featureLabel(
+                    $feature['action'],
+                    (string) $locale,
+                    $feature['label'] ?? null,
+                );
+
+                if ($featureLabel === $normalizedLabel) {
+                    return $feature['action'];
+                }
             }
         }
 
@@ -119,7 +140,7 @@ final class TelegramFeatureMenu
         return $normalized;
     }
 
-    /** @return list<array{label: string, action: string}> */
+    /** @return list<array{label?: string, action: string}> */
     private static function features(): array
     {
         $features = config('telegram.menu.features', []);
@@ -135,19 +156,42 @@ final class TelegramFeatureMenu
                 continue;
             }
 
-            $label = trim((string) ($feature['label'] ?? ''));
             $action = trim((string) ($feature['action'] ?? ''));
 
-            if ($label === '' || $action === '') {
+            if ($action === '') {
                 continue;
             }
 
-            $normalized[] = [
-                'label' => $label,
+            $label = trim((string) ($feature['label'] ?? ''));
+
+            $normalized[] = array_filter([
+                'label' => $label !== '' ? $label : null,
                 'action' => $action,
-            ];
+            ], static fn (mixed $value): bool => $value !== null);
         }
 
         return $normalized;
+    }
+
+    private static function featureByAction(string $action): ?array
+    {
+        foreach (self::features() as $feature) {
+            if ($feature['action'] === $action) {
+                return $feature;
+            }
+        }
+
+        return null;
+    }
+
+    private static function featureLabel(string $action, string $locale, ?string $fallbackLabel = null): string
+    {
+        $actions = __('trading.menu.actions', [], $locale);
+
+        if (is_array($actions) && isset($actions[$action]) && is_string($actions[$action])) {
+            return $actions[$action];
+        }
+
+        return $fallbackLabel ?? $action;
     }
 }

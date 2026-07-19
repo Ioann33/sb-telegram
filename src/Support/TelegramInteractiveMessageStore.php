@@ -38,7 +38,8 @@ final class TelegramInteractiveMessageStore
         return str_starts_with($callbackData, 'app:')
             || str_starts_with($callbackData, 'trading:alerts:')
             || str_starts_with($callbackData, 'trading:snapshot:')
-            || str_starts_with($callbackData, 'trading:price:');
+            || str_starts_with($callbackData, 'trading:price:')
+            || str_starts_with($callbackData, 'trading:p2p:');
     }
 
     private static function key(int $userId): string

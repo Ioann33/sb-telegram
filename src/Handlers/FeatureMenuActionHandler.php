@@ -4,6 +4,7 @@ namespace SecondBrain\Telegram\Handlers;
 
 use SecondBrain\Core\Contracts\ClientNotifierInterface;
 use SecondBrain\Core\Contracts\UserActionHandlerInterface;
+use SecondBrain\Core\Contracts\UserLocaleResolverInterface;
 use SecondBrain\Core\DTOs\ClientMessageDTO;
 use SecondBrain\Core\DTOs\UserActionDTO;
 use SecondBrain\Telegram\Support\TelegramFeatureMenu;
@@ -12,6 +13,7 @@ class FeatureMenuActionHandler implements UserActionHandlerInterface
 {
     public function __construct(
         private readonly ClientNotifierInterface $notifier,
+        private readonly UserLocaleResolverInterface $localeResolver,
     ) {}
 
     public function handle(UserActionDTO $action): bool
@@ -29,12 +31,16 @@ class FeatureMenuActionHandler implements UserActionHandlerInterface
 
     private function showStartMenu(UserActionDTO $action): bool
     {
+        $locale = $this->locale($action);
+        $delivery = $this->menuDeliveryFlags($action);
+
         $this->notifier->notify(
             $action->user,
             new ClientMessageDTO(
-                text: TelegramFeatureMenu::greetingText($action->payload),
-                replyButtons: TelegramFeatureMenu::replyKeyboardRows(),
-                editInPlace: true,
+                text: TelegramFeatureMenu::greetingText($action->payload, $locale),
+                replyButtons: TelegramFeatureMenu::replyKeyboardRows($locale),
+                editInPlace: $delivery['editInPlace'],
+                forceNewMessage: $delivery['forceNewMessage'],
             ),
         );
 
@@ -43,12 +49,14 @@ class FeatureMenuActionHandler implements UserActionHandlerInterface
 
     private function showCommands(UserActionDTO $action): bool
     {
+        $locale = $this->locale($action);
+
         $this->notifier->notify(
             $action->user,
             new ClientMessageDTO(
-                text: "Available commands:\n/start or /menu - feature menu\n/trading - open Trading\n/b2b - open B2B Binance Notifications\n/p2p - create B2B Binance P2P notification\n/p2p_list - list B2B Binance notifications\n/price - create price cross alert\n/price_list - list price cross alerts",
+                text: (string) __('trading.menu.commands', [], $locale),
                 inlineButtons: [
-                    ['text' => '🏠 Open Menu', 'callback_data' => 'app:menu:start'],
+                    ['text' => __('trading.menu.open_menu', [], $locale), 'callback_data' => 'app:menu:start'],
                 ],
             ),
         );
@@ -58,17 +66,21 @@ class FeatureMenuActionHandler implements UserActionHandlerInterface
 
     private function showTradingMenu(UserActionDTO $action): bool
     {
+        $locale = $this->locale($action);
+        $delivery = $this->menuDeliveryFlags($action);
+
         $this->notifier->notify(
             $action->user,
             new ClientMessageDTO(
-                text: "📈 Trading:\nSubscribe to timeframes to receive market analysis, trade recommendations, request a fresh BTC snapshot, or create price cross alerts.",
+                text: (string) __('trading.menu.trading_intro', [], $locale),
                 inlineButtons: [
-                    ['text' => '🔔 Market Alerts', 'callback_data' => 'trading:alerts:menu'],
-                    ['text' => '📸 Fresh Snapshot', 'callback_data' => 'trading:snapshot:menu'],
-                    ['text' => '🎯 Price Cross Alerts', 'callback_data' => 'trading:price:menu'],
-                    ['text' => '◀️ Back', 'callback_data' => 'app:menu:start'],
+                    ['text' => __('trading.menu.trading_market_alerts', [], $locale), 'callback_data' => 'trading:alerts:menu'],
+                    ['text' => __('trading.menu.trading_fresh_snapshot', [], $locale), 'callback_data' => 'trading:snapshot:menu'],
+                    ['text' => __('trading.menu.trading_price_alerts', [], $locale), 'callback_data' => 'trading:price:menu'],
+                    ['text' => __('trading.menu.back', [], $locale), 'callback_data' => 'app:menu:start'],
                 ],
-                editInPlace: true,
+                editInPlace: $delivery['editInPlace'],
+                forceNewMessage: $delivery['forceNewMessage'],
             ),
         );
 
@@ -77,18 +89,38 @@ class FeatureMenuActionHandler implements UserActionHandlerInterface
 
     private function showB2BMenu(UserActionDTO $action): bool
     {
+        $locale = $this->locale($action);
+        $delivery = $this->menuDeliveryFlags($action);
+
         $this->notifier->notify(
             $action->user,
             new ClientMessageDTO(
-                text: "💸 B2B Binance Notifications:\n- Binance P2P notification wizard\n- Subscription list (active/no_active)\n\nUse this module to configure Binance notifications.",
+                text: (string) __('trading.menu.b2b_intro', [], $locale),
                 inlineButtons: [
-                    ['text' => '➕ Create Notification', 'callback_data' => 'trading:p2p:wizard:start'],
-                    ['text' => '📋 My Notifications', 'callback_data' => 'trading:p2p:list'],
-                    ['text' => '◀️ Back', 'callback_data' => 'app:menu:start'],
+                    ['text' => __('trading.menu.b2b_create', [], $locale), 'callback_data' => 'trading:p2p:wizard:start'],
+                    ['text' => __('trading.menu.b2b_my_notifications', [], $locale), 'callback_data' => 'trading:p2p:list'],
+                    ['text' => __('trading.menu.back', [], $locale), 'callback_data' => 'app:menu:start'],
                 ],
+                editInPlace: $delivery['editInPlace'],
+                forceNewMessage: $delivery['forceNewMessage'],
             ),
         );
 
         return true;
+    }
+
+    private function menuDeliveryFlags(UserActionDTO $action): array
+    {
+        $fromReplyKeyboard = $action->callback === null;
+
+        return [
+            'editInPlace' => ! $fromReplyKeyboard,
+            'forceNewMessage' => $fromReplyKeyboard,
+        ];
+    }
+
+    private function locale(UserActionDTO $action): string
+    {
+        return $this->localeResolver->forRecipient($action->user);
     }
 }

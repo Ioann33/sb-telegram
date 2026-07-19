@@ -2,12 +2,10 @@
 
 namespace SecondBrain\Telegram\Handlers;
 
-use Illuminate\Support\Facades\Log;
-use SecondBrain\AI\Services\AIService;
 use SecondBrain\Core\Contracts\Identifiable;
 use SecondBrain\Core\Contracts\UserActionHandlerInterface;
+use SecondBrain\Core\Contracts\UserLocaleResolverInterface;
 use SecondBrain\Core\Contracts\UserResolverInterface;
-use SecondBrain\Core\DTOs\MessageDTO;
 use SecondBrain\Core\DTOs\UserActionDTO;
 use SecondBrain\Telegram\Clients\TelegramClient;
 use SecondBrain\Telegram\Support\TelegramFeatureMenu;
@@ -17,7 +15,7 @@ class TextMessageHandler
     public function __construct(
         private readonly UserResolverInterface $userResolver,
         private readonly UserActionHandlerInterface $userActionHandler,
-        private readonly AIService $aiService,
+        private readonly UserLocaleResolverInterface $localeResolver,
         private readonly TelegramClient $telegramClient,
     ) {}
 
@@ -41,6 +39,7 @@ class TextMessageHandler
                 'username' => $from['username'] ?? null,
                 'first_name' => $from['first_name'] ?? null,
                 'last_name' => $from['last_name'] ?? null,
+                'language_code' => $from['language_code'] ?? null,
                 'name' => $displayName,
             ],
         );
@@ -57,20 +56,11 @@ class TextMessageHandler
             return;
         }
 
-        try {
-            $reply = $this->aiService->chat(
-                [new MessageDTO('user', $text)],
-            );
-        } catch (\Throwable $e) {
-            Log::error('AI chat request failed for Telegram message.', [
-                'chat_id' => $chatId,
-                'exception' => $e,
-            ]);
-
-            $reply = 'Сервис временно недоступен. Попробуйте позже.';
-        }
-
-        $this->telegramClient->sendMessage($chatId, $reply);
+        $locale = $this->localeResolver->forRecipient($user);
+        $this->telegramClient->sendMessage(
+            $chatId,
+            (string) __('trading.telegram.invalid_input', [], $locale),
+        );
     }
 
     private function displayName(array $from): ?string
@@ -133,7 +123,10 @@ class TextMessageHandler
 
     private function handleFeatureButton(string $text, Identifiable $user): bool
     {
-        $action = TelegramFeatureMenu::actionForLabel($text);
+        $action = TelegramFeatureMenu::actionForLabel(
+            $text,
+            $this->localeResolver->supportedLocales(),
+        );
 
         if ($action === null) {
             return false;

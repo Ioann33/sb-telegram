@@ -19,9 +19,11 @@ return [
         'features' => [
             ['label' => '📈 Trading', 'action' => 'app:feature:trading'],
             ['label' => '💸 B2B', 'action' => 'app:feature:b2b'],
+            ['label' => '⚙️ Settings', 'action' => 'app:settings:menu'],
         ],
         'keyboard' => [
             ['app:feature:trading', 'app:feature:b2b'],
+            ['app:settings:menu'],
         ],
     ],
 

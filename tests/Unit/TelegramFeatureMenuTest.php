@@ -10,16 +10,24 @@ class TelegramFeatureMenuTest extends TestCase
     public function test_greeting_uses_display_name_when_available(): void
     {
         $this->assertSame(
-            "👋 Hello, Ioann!\n\nChoose feature 👇",
-            TelegramFeatureMenu::greetingText('Ioann'),
+            "👋 Hello, Ioann!\n\nTrading and Binance P2P notifications — in one bot.\n\nChoose section 👇",
+            TelegramFeatureMenu::greetingText('Ioann', 'en'),
         );
     }
 
     public function test_greeting_falls_back_without_display_name(): void
     {
         $this->assertSame(
-            "👋 Hello!\n\nChoose feature 👇",
-            TelegramFeatureMenu::greetingText(null),
+            "👋 Hello!\n\nTrading and Binance P2P notifications — in one bot.\n\nChoose section 👇",
+            TelegramFeatureMenu::greetingText(null, 'en'),
+        );
+    }
+
+    public function test_greeting_uses_ukrainian_locale(): void
+    {
+        $this->assertSame(
+            "👋 Вітаємо, Ioann!\n\nТрейдинг і P2P Binance сповіщення — в одному боті.\n\nОберіть розділ 👇",
+            TelegramFeatureMenu::greetingText('Ioann', 'uk'),
         );
     }
 
@@ -37,7 +45,7 @@ class TelegramFeatureMenuTest extends TestCase
 
         $this->assertSame([
             ['📈 Trading', '💸 B2B'],
-        ], TelegramFeatureMenu::replyKeyboardRows());
+        ], TelegramFeatureMenu::replyKeyboardRows('en'));
     }
 
     public function test_action_for_label_resolves_feature_action(): void
@@ -47,8 +55,9 @@ class TelegramFeatureMenuTest extends TestCase
             ['label' => '💸 B2B', 'action' => 'app:feature:b2b'],
         ]);
 
-        $this->assertSame('app:feature:trading', TelegramFeatureMenu::actionForLabel('📈 Trading'));
-        $this->assertNull(TelegramFeatureMenu::actionForLabel('Unknown'));
+        $this->assertSame('app:feature:trading', TelegramFeatureMenu::actionForLabel('📈 Trading', ['en']));
+        $this->assertSame('app:feature:trading', TelegramFeatureMenu::actionForLabel('📈 Трейдинг', ['uk']));
+        $this->assertNull(TelegramFeatureMenu::actionForLabel('Unknown', ['en']));
     }
 
     public function test_bot_commands_are_normalized_from_config(): void

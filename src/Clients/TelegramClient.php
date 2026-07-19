@@ -12,12 +12,20 @@ class TelegramClient
         private readonly string $baseUrl,
     ) {}
 
-    public function sendMessage(int|string $chatId, string $text, ?array $replyMarkup = null): array
-    {
+    public function sendMessage(
+        int|string $chatId,
+        string $text,
+        ?array $replyMarkup = null,
+        bool $disableNotification = false,
+    ): array {
         $payload = [
             'chat_id' => $chatId,
             'text' => $text,
         ];
+
+        if ($disableNotification) {
+            $payload['disable_notification'] = true;
+        }
 
         if (! empty($replyMarkup)) {
             $payload['reply_markup'] = $replyMarkup;
@@ -26,12 +34,16 @@ class TelegramClient
         return $this->request('sendMessage', $payload);
     }
 
-    public function answerCallbackQuery(string $callbackQueryId, ?string $text = null): array
+    public function answerCallbackQuery(string $callbackQueryId, ?string $text = null, bool $showAlert = false): array
     {
         $payload = ['callback_query_id' => $callbackQueryId];
 
         if (! empty($text)) {
             $payload['text'] = $text;
+        }
+
+        if ($showAlert) {
+            $payload['show_alert'] = true;
         }
 
         try {
@@ -62,6 +74,11 @@ class TelegramClient
         }
 
         return $this->request('editMessageText', $payload);
+    }
+
+    public function removeInlineKeyboard(int|string $chatId, int $messageId): array
+    {
+        return $this->editMessageReplyMarkup($chatId, $messageId, ['inline_keyboard' => []]);
     }
 
     public function editMessageReplyMarkup(

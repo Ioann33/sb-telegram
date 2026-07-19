@@ -21,8 +21,9 @@ class TelegramClientNotifier implements ClientNotifierInterface
         $chatId = $this->resolveChatId($user);
         $replyMarkup = $this->buildReplyMarkup($message);
         $userId = $user->getId();
+        $canEditInPlace = $this->shouldEditInPlace($message) && ! $message->forceNewMessage;
 
-        if ($this->shouldEditInPlace($message)) {
+        if ($canEditInPlace) {
             $messageId = TelegramInteractiveMessageStore::get($userId);
             if ($messageId !== null && $this->tryEditInPlace($chatId, $messageId, $userId, $message, $replyMarkup)) {
                 return;
@@ -31,12 +32,25 @@ class TelegramClientNotifier implements ClientNotifierInterface
 
         $response = $this->telegramClient->sendMessage($chatId, $message->text, $replyMarkup);
 
-        if ($this->shouldEditInPlace($message)) {
+        if ($canEditInPlace) {
             TelegramInteractiveMessageStore::remember(
                 $userId,
                 (int) data_get($response, 'result.message_id', 0),
             );
         }
+    }
+
+    public function syncReplyKeyboard(Identifiable $user, array $replyButtonRows, string $text): void
+    {
+        if ($replyButtonRows === []) {
+            return;
+        }
+
+        $this->notify($user, new ClientMessageDTO(
+            text: $text,
+            replyButtons: $replyButtonRows,
+            forceNewMessage: true,
+        ));
     }
 
     private function tryEditInPlace(
@@ -50,7 +64,11 @@ class TelegramClientNotifier implements ClientNotifierInterface
             $this->telegramClient->editMessageText($chatId, $messageId, $message->text, $replyMarkup);
 
             return true;
-        } catch (RuntimeException) {
+        } catch (RuntimeException $exception) {
+            if ($this->isMessageNotModifiedError($exception)) {
+                return true;
+            }
+
             if ($message->replyButtons === [] || $replyMarkup === null) {
                 TelegramInteractiveMessageStore::forget($userId);
 
@@ -63,27 +81,26 @@ class TelegramClientNotifier implements ClientNotifierInterface
             $this->telegramClient->editMessageText($chatId, $messageId, $message->text, $replyMarkup);
 
             return true;
-        } catch (RuntimeException) {
+        } catch (RuntimeException $exception) {
+            if ($this->isMessageNotModifiedError($exception)) {
+                return true;
+            }
+
             TelegramInteractiveMessageStore::forget($userId);
 
             return false;
         }
     }
 
+    private function isMessageNotModifiedError(RuntimeException $exception): bool
+    {
+        return str_contains($exception->getMessage(), 'message is not modified');
+    }
+
     private function buildReplyMarkup(ClientMessageDTO $message): ?array
     {
         if ($message->replyButtons !== []) {
-            return [
-                'keyboard' => array_map(
-                    static fn (array $row): array => array_map(
-                        static fn (string $label): array => ['text' => $label],
-                        $row,
-                    ),
-                    $message->replyButtons,
-                ),
-                'resize_keyboard' => true,
-                'is_persistent' => true,
-            ];
+            return $this->buildReplyKeyboardMarkup($message->replyButtons);
         }
 
         if ($message->inlineButtons === []) {
@@ -107,6 +124,21 @@ class TelegramClientNotifier implements ClientNotifierInterface
         ];
     }
 
+    private function buildReplyKeyboardMarkup(array $replyButtonRows): array
+    {
+        return [
+            'keyboard' => array_map(
+                static fn (array $row): array => array_map(
+                    static fn (string $label): array => ['text' => $label],
+                    $row,
+                ),
+                $replyButtonRows,
+            ),
+            'resize_keyboard' => true,
+            'is_persistent' => true,
+        ];
+    }
+
     private function resolveChatId(Identifiable $user): int|string
     {
         if ($user instanceof TelegramRecipientInterface) {
@@ -122,7 +154,14 @@ class TelegramClientNotifier implements ClientNotifierInterface
             return true;
         }
 
-        return str_contains($message->text, 'Choose feature 👇')
+        foreach ((array) config('analysis.supported_locales', ['en']) as $locale) {
+            $marker = (string) __('trading.menu.greeting_marker', [], (string) $locale);
+            if ($marker !== '' && str_contains($message->text, $marker)) {
+                return true;
+            }
+        }
+
+        return str_contains($message->text, 'Choose section 👇')
             || str_starts_with($message->text, 'P2P wizard (step ')
             || str_starts_with($message->text, 'P2P wizard: confirm')
             || str_starts_with($message->text, 'Price alert wizard (step ')
