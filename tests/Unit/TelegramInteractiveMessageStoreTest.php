@@ -19,9 +19,11 @@ class TelegramInteractiveMessageStoreTest extends TestCase
         $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('app:menu:start'));
         $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('app:feature:trading'));
         $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:alerts:menu'));
-        $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:alerts:toggle:1h'));
+        $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:alerts:toggle:BTCUSDT:1h'));
+        $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:alerts:instrument:0'));
         $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:snapshot:menu'));
-        $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:snapshot:run:1h'));
+        $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:snapshot:instrument:0'));
+        $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:snapshot:run:BTCUSDT:1h'));
         $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:price:menu'));
         $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:price:list'));
         $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:price:wizard:direction:cross_up'));
