@@ -5,6 +5,7 @@ return [
     'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'),
     'webhook_url' => env('TELEGRAM_WEBHOOK_URL'),
     'base_url' => env('TELEGRAM_BASE_URL', 'https://api.telegram.org'),
+    'support_chat_id' => env('TELEGRAM_SUPPORT_CHAT_ID'),
 
     /*
     |--------------------------------------------------------------------------
@@ -20,10 +21,11 @@ return [
             ['label' => '📈 Trading', 'action' => 'app:feature:trading'],
             ['label' => '💸 B2B', 'action' => 'app:feature:b2b'],
             ['label' => '⚙️ Settings', 'action' => 'app:settings:menu'],
+            ['label' => '🙋‍♀️ Support', 'action' => 'app:contact:menu'],
         ],
         'keyboard' => [
             ['app:feature:trading', 'app:feature:b2b'],
-            ['app:settings:menu'],
+            ['app:settings:menu', 'app:contact:menu'],
         ],
     ],
 

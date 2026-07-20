@@ -3,6 +3,8 @@
 namespace SecondBrain\Telegram\Handlers;
 
 use SecondBrain\Core\Contracts\Identifiable;
+use SecondBrain\Core\Contracts\SupportChatMessageHandlerInterface;
+use SecondBrain\Core\Contracts\SupportUserReplyHandlerInterface;
 use SecondBrain\Core\Contracts\UserActionHandlerInterface;
 use SecondBrain\Core\Contracts\UserLocaleResolverInterface;
 use SecondBrain\Core\Contracts\UserResolverInterface;
@@ -17,6 +19,8 @@ class TextMessageHandler
         private readonly UserActionHandlerInterface $userActionHandler,
         private readonly UserLocaleResolverInterface $localeResolver,
         private readonly TelegramClient $telegramClient,
+        private readonly ?SupportChatMessageHandlerInterface $supportChatMessageHandler = null,
+        private readonly ?SupportUserReplyHandlerInterface $supportUserReplyHandler = null,
     ) {}
 
     public function handle(array $message): void
@@ -24,6 +28,10 @@ class TextMessageHandler
         $text = trim((string) ($message['text'] ?? ''));
 
         if (empty($text)) {
+            return;
+        }
+
+        if ($this->supportChatMessageHandler?->handle($message)) {
             return;
         }
 
@@ -45,6 +53,10 @@ class TextMessageHandler
         );
 
         if ($this->handleCommand($text, $user, $displayName)) {
+            return;
+        }
+
+        if ($this->supportUserReplyHandler?->handle($user, $message)) {
             return;
         }
 
@@ -140,6 +152,14 @@ class TextMessageHandler
 
     private function handleWizardInput(string $text, Identifiable $user): bool
     {
+        if ($this->userActionHandler->handle(new UserActionDTO(
+            user: $user,
+            action: 'app:contact:text-input',
+            payload: $text,
+        ))) {
+            return true;
+        }
+
         if ($this->userActionHandler->handle(new UserActionDTO(
             user: $user,
             action: 'trading:price:close:wizard:text-input',
