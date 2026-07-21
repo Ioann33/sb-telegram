@@ -75,7 +75,7 @@ class CallbackQueryHandler
         }
 
         if ($handled && $chatId > 0 && $messageId > 0 && $this->shouldRemoveInlineKeyboard($callbackData)) {
-            $this->tryRemoveInlineKeyboard($chatId, $messageId);
+            $this->tryFinalizeCallbackMessage($chatId, $messageId, $callback?->updatedText);
         }
     }
 
@@ -84,9 +84,20 @@ class CallbackQueryHandler
         return preg_match(self::REMOVE_INLINE_KEYBOARD_PATTERN, $callbackData) === 1;
     }
 
-    private function tryRemoveInlineKeyboard(int $chatId, int $messageId): void
+    private function tryFinalizeCallbackMessage(int $chatId, int $messageId, ?string $updatedText): void
     {
         try {
+            if ($updatedText !== null) {
+                $this->telegramClient->editMessageText(
+                    $chatId,
+                    $messageId,
+                    $updatedText,
+                    ['inline_keyboard' => []],
+                );
+
+                return;
+            }
+
             $this->telegramClient->removeInlineKeyboard($chatId, $messageId);
         } catch (RuntimeException $exception) {
             if (! str_contains($exception->getMessage(), 'message is not modified')) {

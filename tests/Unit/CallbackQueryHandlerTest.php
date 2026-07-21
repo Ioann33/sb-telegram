@@ -30,6 +30,17 @@ class CallbackQueryHandlerTest extends TestCase
         );
     }
 
+    public function test_signal_direction_long_callback_edits_message_when_updated_text_is_set(): void
+    {
+        $this->handleCallback(
+            callbackData: 'trading:signal:9:direction:long',
+            actionHandled: true,
+            expectRemoveInlineKeyboard: false,
+            expectEditMessageText: true,
+            updatedText: "Position entered for BTCUSDT 1h.\n\n✅ Marked as 📈 Long",
+        );
+    }
+
     public function test_signal_direction_long_callback_removes_inline_keyboard(): void
     {
         $this->handleCallback(
@@ -117,6 +128,8 @@ class CallbackQueryHandlerTest extends TestCase
         bool $actionHandled,
         bool $expectDeleteMessage = false,
         bool $expectRemoveInlineKeyboard = false,
+        bool $expectEditMessageText = false,
+        ?string $updatedText = null,
         int $chatId = 424242,
         int $messageId = 9001,
     ): void {
@@ -143,9 +156,10 @@ class CallbackQueryHandlerTest extends TestCase
                     && $action->action === $callbackData
                     && ($action->callback?->queryId ?? null) === 'callback-query-id';
             }))
-            ->willReturnCallback(function (UserActionDTO $action) use ($actionHandled): bool {
+            ->willReturnCallback(function (UserActionDTO $action) use ($actionHandled, $updatedText): bool {
                 if ($action->callback !== null) {
                     $action->callback->toast = 'Session expired';
+                    $action->callback->updatedText = $updatedText;
                 }
 
                 return $actionHandled;
@@ -162,6 +176,19 @@ class CallbackQueryHandlerTest extends TestCase
                 ->with($chatId, $messageId);
         } else {
             $telegramClient->expects($this->never())->method('deleteMessage');
+        }
+
+        if ($expectEditMessageText) {
+            $telegramClient->expects($this->once())
+                ->method('editMessageText')
+                ->with(
+                    $chatId,
+                    $messageId,
+                    $updatedText,
+                    ['inline_keyboard' => []],
+                );
+        } else {
+            $telegramClient->expects($this->never())->method('editMessageText');
         }
 
         if ($expectRemoveInlineKeyboard) {
