@@ -4,6 +4,7 @@ namespace SecondBrain\Telegram\Handlers;
 
 use RuntimeException;
 use SecondBrain\Core\Contracts\UserActionHandlerInterface;
+use SecondBrain\Core\Contracts\UserBlockGateInterface;
 use SecondBrain\Core\Contracts\UserResolverInterface;
 use SecondBrain\Core\DTOs\CallbackContext;
 use SecondBrain\Core\DTOs\UserActionDTO;
@@ -17,6 +18,7 @@ class CallbackQueryHandler
         private readonly UserResolverInterface $userResolver,
         private readonly UserActionHandlerInterface $userActionHandler,
         private readonly TelegramClient $telegramClient,
+        private readonly ?UserBlockGateInterface $userBlockGate = null,
     ) {}
 
     public function handle(array $callbackQuery): void
@@ -50,6 +52,14 @@ class CallbackQueryHandler
                 'name' => $displayName,
             ],
         );
+
+        if ($this->userBlockGate?->rejectIfBlocked($user)) {
+            if ($callbackQueryId !== '') {
+                $this->telegramClient->answerCallbackQuery($callbackQueryId);
+            }
+
+            return;
+        }
 
         if ($chatId > 0 && $messageId > 0 && TelegramInteractiveMessageStore::shouldSyncFromCallback($callbackData)) {
             TelegramInteractiveMessageStore::remember($user->getId(), $messageId);
