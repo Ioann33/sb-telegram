@@ -3,6 +3,7 @@
 namespace SecondBrain\Telegram\Handlers;
 
 use SecondBrain\Core\Contracts\ClientNotifierInterface;
+use SecondBrain\Core\Contracts\StartMenuPresenterInterface;
 use SecondBrain\Core\Contracts\UserActionHandlerInterface;
 use SecondBrain\Core\Contracts\UserLocaleResolverInterface;
 use SecondBrain\Core\DTOs\ClientMessageDTO;
@@ -14,6 +15,7 @@ class FeatureMenuActionHandler implements UserActionHandlerInterface
     public function __construct(
         private readonly ClientNotifierInterface $notifier,
         private readonly UserLocaleResolverInterface $localeResolver,
+        private readonly ?StartMenuPresenterInterface $startMenuPresenter = null,
     ) {}
 
     public function handle(UserActionDTO $action): bool
@@ -31,6 +33,10 @@ class FeatureMenuActionHandler implements UserActionHandlerInterface
 
     private function showStartMenu(UserActionDTO $action): bool
     {
+        if ($this->startMenuPresenter?->presentStartMenu($action) === true) {
+            return true;
+        }
+
         $locale = $this->locale($action);
         $delivery = $this->menuDeliveryFlags($action);
 

@@ -192,6 +192,12 @@ final class TelegramFeatureMenu
             return $actions[$action];
         }
 
+        $billingActions = __('billing.menu.actions', [], $locale);
+
+        if (is_array($billingActions) && isset($billingActions[$action]) && is_string($billingActions[$action])) {
+            return $billingActions[$action];
+        }
+
         return $fallbackLabel ?? $action;
     }
 }
