@@ -70,6 +70,14 @@ class TextMessageHandler
             return;
         }
 
+        if ($this->userActionHandler->handle(new UserActionDTO(
+            user: $user,
+            action: 'billing:txhash:text-input',
+            payload: $text,
+        ))) {
+            return;
+        }
+
         if ($this->handleWizardInput($text, $user)) {
             return;
         }
