@@ -107,21 +107,45 @@ class TelegramClientNotifier implements ClientNotifierInterface
             return null;
         }
 
-        $rows = array_chunk($message->inlineButtons, 3);
+        $rows = $this->inlineButtonRows($message->inlineButtons);
 
         return [
             'inline_keyboard' => array_map(
                 fn (array $row): array => array_map(
-                    fn (array $button): array => array_filter([
-                        'text' => $button['text'],
-                        'callback_data' => $button['callback_data'] ?? null,
-                        'url' => $button['url'] ?? null,
-                    ]),
+                    fn (array $button): array => $this->inlineButtonPayload($button),
                     $row,
                 ),
                 $rows,
             ),
         ];
+    }
+
+    private function inlineButtonRows(array $inlineButtons): array
+    {
+        if (isset($inlineButtons[0][0]) && is_array($inlineButtons[0][0])) {
+            return $inlineButtons;
+        }
+
+        return array_chunk($inlineButtons, 3);
+    }
+
+    private function inlineButtonPayload(array $button): array
+    {
+        $payload = ['text' => $button['text']];
+
+        if (isset($button['callback_data'])) {
+            $payload['callback_data'] = $button['callback_data'];
+        }
+
+        if (isset($button['url'])) {
+            $payload['url'] = $button['url'];
+        }
+
+        if (isset($button['copy_text']) && is_array($button['copy_text'])) {
+            $payload['copy_text'] = $button['copy_text'];
+        }
+
+        return $payload;
     }
 
     private function buildReplyKeyboardMarkup(array $replyButtonRows): array
