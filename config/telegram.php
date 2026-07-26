@@ -9,6 +9,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Public links
+    |--------------------------------------------------------------------------
+    |
+    | These links are shown in the "About" section. Leave a value empty to
+    | hide its button from users.
+    |
+    */
+    'about' => [
+        'telegram_channel_url' => env('TELEGRAM_CHANNEL_URL'),
+        'instagram_url' => env('SOCIAL_INSTAGRAM_URL'),
+        'tiktok_url' => env('SOCIAL_TIKTOK_URL'),
+        'youtube_url' => env('SOCIAL_YOUTUBE_URL'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Feature menu (reply keyboard on /start)
     |--------------------------------------------------------------------------
     |
@@ -22,10 +38,12 @@ return [
             ['label' => '💸 B2B', 'action' => 'app:feature:b2b'],
             ['label' => '⚙️ Settings', 'action' => 'app:settings:menu'],
             ['label' => '🙋‍♀️ Support', 'action' => 'app:contact:menu'],
+            ['label' => 'ℹ️ About', 'action' => 'app:about:menu'],
         ],
         'keyboard' => [
             ['app:feature:trading', 'app:feature:b2b'],
             ['app:settings:menu', 'app:contact:menu'],
+            ['app:about:menu'],
         ],
     ],
 
