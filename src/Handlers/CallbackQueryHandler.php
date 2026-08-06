@@ -2,7 +2,6 @@
 
 namespace SecondBrain\Telegram\Handlers;
 
-use RuntimeException;
 use SecondBrain\Core\Contracts\UserActionHandlerInterface;
 use SecondBrain\Core\Contracts\UserBlockGateInterface;
 use SecondBrain\Core\Contracts\UserResolverInterface;
@@ -13,7 +12,6 @@ use SecondBrain\Telegram\Support\TelegramInteractiveMessageStore;
 
 class CallbackQueryHandler
 {
-    private const REMOVE_INLINE_KEYBOARD_PATTERN = '/^trading:signal:\d+:(watch|skip|entered|direction:(long|short))$/';
     public function __construct(
         private readonly UserResolverInterface $userResolver,
         private readonly UserActionHandlerInterface $userActionHandler,
@@ -82,37 +80,6 @@ class CallbackQueryHandler
                 $callback->toast,
                 $callback->toastAsAlert,
             );
-        }
-
-        if ($handled && $chatId > 0 && $messageId > 0 && $this->shouldRemoveInlineKeyboard($callbackData)) {
-            $this->tryFinalizeCallbackMessage($chatId, $messageId, $callback?->updatedText);
-        }
-    }
-
-    private function shouldRemoveInlineKeyboard(string $callbackData): bool
-    {
-        return preg_match(self::REMOVE_INLINE_KEYBOARD_PATTERN, $callbackData) === 1;
-    }
-
-    private function tryFinalizeCallbackMessage(int $chatId, int $messageId, ?string $updatedText): void
-    {
-        try {
-            if ($updatedText !== null) {
-                $this->telegramClient->editMessageText(
-                    $chatId,
-                    $messageId,
-                    $updatedText,
-                    ['inline_keyboard' => []],
-                );
-
-                return;
-            }
-
-            $this->telegramClient->removeInlineKeyboard($chatId, $messageId);
-        } catch (RuntimeException $exception) {
-            if (! str_contains($exception->getMessage(), 'message is not modified')) {
-                throw $exception;
-            }
         }
     }
 

@@ -69,7 +69,7 @@ class FeatureMenuActionHandlerTest extends TestCase
                 $user,
                 $this->callback(function ($message): bool {
                     return str_contains((string) $message->text, '📈 Trading')
-                        && str_contains((string) $message->text, 'trade setups')
+                        && str_contains((string) $message->text, 'trade lifecycle')
                         && (($message->inlineButtons[0]['callback_data'] ?? null) === 'trading:alerts:menu')
                         && (($message->inlineButtons[1]['callback_data'] ?? null) === 'trading:snapshot:menu')
                         && (($message->inlineButtons[2]['callback_data'] ?? null) === 'trading:price:menu')
