@@ -16,6 +16,7 @@ use SecondBrain\Telegram\Handlers\TextMessageHandler;
 use SecondBrain\Telegram\Notifications\TelegramCallbackFeedback;
 use SecondBrain\Telegram\Notifications\TelegramClientNotifier;
 use SecondBrain\Telegram\Services\TelegramWebhookService;
+use SecondBrain\Telegram\Settings\TelegramSettingsProvider;
 
 class TelegramServiceProvider extends ServiceProvider
 {
@@ -46,6 +47,7 @@ class TelegramServiceProvider extends ServiceProvider
 
         $this->app->singleton(ClientNotifierInterface::class, TelegramClientNotifier::class);
         $this->app->singleton(CallbackFeedbackInterface::class, TelegramCallbackFeedback::class);
+        $this->app->singleton(TelegramSettingsProvider::class);
     }
 
     public function boot(): void
