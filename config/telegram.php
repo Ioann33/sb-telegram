@@ -1,36 +1,10 @@
 <?php
 
 return [
-    'bot_token' => env('TELEGRAM_BOT_TOKEN'),
-    'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'),
-    'webhook_url' => env('TELEGRAM_WEBHOOK_URL'),
-    'base_url' => env('TELEGRAM_BASE_URL', 'https://api.telegram.org'),
-    'support_chat_id' => env('TELEGRAM_SUPPORT_CHAT_ID'),
-
-    /*
-    |--------------------------------------------------------------------------
-    | Public links
-    |--------------------------------------------------------------------------
-    |
-    | These links are shown in the "About" section. Leave a value empty to
-    | hide its button from users.
-    |
-    */
-    'about' => [
-        'telegram_channel_url' => env('TELEGRAM_CHANNEL_URL'),
-        'instagram_url' => env('SOCIAL_INSTAGRAM_URL'),
-        'tiktok_url' => env('SOCIAL_TIKTOK_URL'),
-        'youtube_url' => env('SOCIAL_YOUTUBE_URL'),
-    ],
-
     /*
     |--------------------------------------------------------------------------
     | Feature menu (reply keyboard on /start)
     |--------------------------------------------------------------------------
-    |
-    | Reply keyboard labels are taken from features.label.
-    | Optional keyboard rows may reference feature actions for custom layout.
-    |
     */
     'menu' => [
         'features' => [
