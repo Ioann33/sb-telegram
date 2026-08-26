@@ -178,7 +178,7 @@ class TelegramClientNotifier implements ClientNotifierInterface
             return true;
         }
 
-        foreach ((array) config('analysis.supported_locales', ['en']) as $locale) {
+        foreach ((array) config('app.supported_locales', ['en']) as $locale) {
             $marker = (string) __('trading.menu.greeting_marker', [], (string) $locale);
             if ($marker !== '' && str_contains($message->text, $marker)) {
                 return true;
