@@ -83,6 +83,7 @@ class FeatureMenuActionHandler implements UserActionHandlerInterface
                     ['text' => __('trading.menu.trading_market_alerts', [], $locale), 'callback_data' => 'trading:alerts:menu'],
                     ['text' => __('trading.menu.trading_fresh_snapshot', [], $locale), 'callback_data' => 'trading:snapshot:menu'],
                     ['text' => __('trading.menu.trading_price_alerts', [], $locale), 'callback_data' => 'trading:price:menu'],
+                    ['text' => __('trading.menu.trading_stats', [], $locale), 'callback_data' => 'trading:stats:menu'],
                     ['text' => __('trading.menu.back', [], $locale), 'callback_data' => 'app:menu:start'],
                 ],
                 editInPlace: $delivery['editInPlace'],

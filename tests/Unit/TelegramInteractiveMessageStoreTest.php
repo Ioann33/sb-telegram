@@ -26,6 +26,8 @@ class TelegramInteractiveMessageStoreTest extends TestCase
         $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:snapshot:run:BTCUSDT:1h'));
         $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:price:menu'));
         $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:price:list'));
+        $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:stats:period:30d'));
+        $this->assertFalse(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:stats:menu'));
         $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:price:wizard:direction:cross_up'));
         $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:price:close:wizard:direction:cross_up'));
         $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:p2p:list'));

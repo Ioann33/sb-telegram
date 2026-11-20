@@ -73,7 +73,8 @@ class FeatureMenuActionHandlerTest extends TestCase
                         && (($message->inlineButtons[0]['callback_data'] ?? null) === 'trading:alerts:menu')
                         && (($message->inlineButtons[1]['callback_data'] ?? null) === 'trading:snapshot:menu')
                         && (($message->inlineButtons[2]['callback_data'] ?? null) === 'trading:price:menu')
-                        && (($message->inlineButtons[3]['callback_data'] ?? null) === 'app:menu:start')
+                        && (($message->inlineButtons[3]['callback_data'] ?? null) === 'trading:stats:menu')
+                        && (($message->inlineButtons[4]['callback_data'] ?? null) === 'app:menu:start')
                         && $message->editInPlace === false
                         && $message->forceNewMessage === true;
                 }),

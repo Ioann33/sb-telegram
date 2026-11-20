@@ -40,6 +40,7 @@ final class TelegramInteractiveMessageStore
             || str_starts_with($callbackData, 'trading:alerts:')
             || str_starts_with($callbackData, 'trading:snapshot:')
             || str_starts_with($callbackData, 'trading:price:')
+            || str_starts_with($callbackData, 'trading:stats:period:')
             || str_starts_with($callbackData, 'trading:p2p:');
     }
 

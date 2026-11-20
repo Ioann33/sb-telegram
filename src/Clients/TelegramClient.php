@@ -17,11 +17,16 @@ class TelegramClient
         string $text,
         ?array $replyMarkup = null,
         bool $disableNotification = false,
+        ?string $parseMode = null,
     ): array {
         $payload = [
             'chat_id' => $chatId,
             'text' => $text,
         ];
+
+        if ($parseMode !== null) {
+            $payload['parse_mode'] = $parseMode;
+        }
 
         if ($disableNotification) {
             $payload['disable_notification'] = true;
@@ -62,12 +67,17 @@ class TelegramClient
         int $messageId,
         string $text,
         ?array $replyMarkup = null,
+        ?string $parseMode = null,
     ): array {
         $payload = [
             'chat_id' => $chatId,
             'message_id' => $messageId,
             'text' => $text,
         ];
+
+        if ($parseMode !== null) {
+            $payload['parse_mode'] = $parseMode;
+        }
 
         if (! empty($replyMarkup)) {
             $payload['reply_markup'] = $replyMarkup;

@@ -30,9 +30,15 @@ class TelegramClientNotifier implements ClientNotifierInterface
             }
         }
 
-        $response = $this->telegramClient->sendMessage($chatId, $message->text, $replyMarkup);
+        $response = $this->telegramClient->sendMessage(
+            $chatId,
+            $message->text,
+            $replyMarkup,
+            parseMode: $message->parseMode,
+        );
 
-        if ($canEditInPlace) {
+        // A forced new interactive message becomes the target of later in-place edits.
+        if ($canEditInPlace || ($message->forceNewMessage && $message->editInPlace)) {
             TelegramInteractiveMessageStore::remember(
                 $userId,
                 (int) data_get($response, 'result.message_id', 0),
@@ -61,7 +67,7 @@ class TelegramClientNotifier implements ClientNotifierInterface
         ?array $replyMarkup,
     ): bool {
         try {
-            $this->telegramClient->editMessageText($chatId, $messageId, $message->text, $replyMarkup);
+            $this->telegramClient->editMessageText($chatId, $messageId, $message->text, $replyMarkup, $message->parseMode);
 
             return true;
         } catch (RuntimeException $exception) {
@@ -78,7 +84,7 @@ class TelegramClientNotifier implements ClientNotifierInterface
 
         try {
             $this->telegramClient->editMessageReplyMarkup($chatId, $messageId, $replyMarkup);
-            $this->telegramClient->editMessageText($chatId, $messageId, $message->text, $replyMarkup);
+            $this->telegramClient->editMessageText($chatId, $messageId, $message->text, $replyMarkup, $message->parseMode);
 
             return true;
         } catch (RuntimeException $exception) {
