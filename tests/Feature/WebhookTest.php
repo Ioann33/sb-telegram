@@ -4,7 +4,7 @@ namespace SecondBrain\Telegram\Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
-use Tests\TestCase;
+use SecondBrain\Telegram\Tests\TestCase;
 
 class WebhookTest extends TestCase
 {

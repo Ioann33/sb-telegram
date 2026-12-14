@@ -8,7 +8,7 @@ use SecondBrain\Core\Contracts\UserLocaleResolverInterface;
 use SecondBrain\Core\DTOs\CallbackContext;
 use SecondBrain\Core\DTOs\UserActionDTO;
 use SecondBrain\Telegram\Handlers\FeatureMenuActionHandler;
-use Tests\TestCase;
+use SecondBrain\Telegram\Tests\TestCase;
 
 class FeatureMenuActionHandlerTest extends TestCase
 {

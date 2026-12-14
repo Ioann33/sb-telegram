@@ -9,7 +9,7 @@ use SecondBrain\Telegram\Clients\TelegramClient;
 use SecondBrain\Telegram\Contracts\TelegramRecipientInterface;
 use SecondBrain\Telegram\Notifications\TelegramClientNotifier;
 use SecondBrain\Telegram\Support\TelegramInteractiveMessageStore;
-use Tests\TestCase;
+use SecondBrain\Telegram\Tests\TestCase;
 
 class TelegramClientNotifierParseModeTest extends TestCase
 {

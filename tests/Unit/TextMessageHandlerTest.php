@@ -8,7 +8,7 @@ use SecondBrain\Core\Contracts\UserLocaleResolverInterface;
 use SecondBrain\Core\Contracts\UserResolverInterface;
 use SecondBrain\Telegram\Clients\TelegramClient;
 use SecondBrain\Telegram\Handlers\TextMessageHandler;
-use Tests\TestCase;
+use SecondBrain\Telegram\Tests\TestCase;
 
 class TextMessageHandlerTest extends TestCase
 {

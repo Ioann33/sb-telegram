@@ -3,7 +3,7 @@
 namespace SecondBrain\Telegram\Tests\Unit;
 
 use SecondBrain\Telegram\Support\TelegramInteractiveMessageStore;
-use Tests\TestCase;
+use SecondBrain\Telegram\Tests\TestCase;
 
 class TelegramInteractiveMessageStoreTest extends TestCase
 {

@@ -7,7 +7,7 @@ use SecondBrain\Core\DTOs\CallbackContext;
 use SecondBrain\Core\DTOs\UserActionDTO;
 use SecondBrain\Telegram\Clients\TelegramClient;
 use SecondBrain\Telegram\Notifications\TelegramCallbackFeedback;
-use Tests\TestCase;
+use SecondBrain\Telegram\Tests\TestCase;
 
 class TelegramCallbackFeedbackTest extends TestCase
 {

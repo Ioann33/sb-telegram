@@ -3,7 +3,7 @@
 namespace SecondBrain\Telegram\Tests\Unit;
 
 use SecondBrain\Telegram\Support\TelegramFeatureMenu;
-use Tests\TestCase;
+use SecondBrain\Telegram\Tests\TestCase;
 
 class TelegramFeatureMenuTest extends TestCase
 {

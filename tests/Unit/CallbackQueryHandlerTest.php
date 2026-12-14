@@ -8,7 +8,7 @@ use SecondBrain\Core\Contracts\UserResolverInterface;
 use SecondBrain\Core\DTOs\UserActionDTO;
 use SecondBrain\Telegram\Clients\TelegramClient;
 use SecondBrain\Telegram\Handlers\CallbackQueryHandler;
-use Tests\TestCase;
+use SecondBrain\Telegram\Tests\TestCase;
 
 class CallbackQueryHandlerTest extends TestCase
 {
