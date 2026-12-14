@@ -70,7 +70,6 @@ class CallbackQueryHandler
         $handled = $this->userActionHandler->handle(new UserActionDTO(
             user: $user,
             action: $callbackData,
-            payload: $callbackData === 'app:menu:start' ? $displayName : null,
             callback: $callback,
         ));
 

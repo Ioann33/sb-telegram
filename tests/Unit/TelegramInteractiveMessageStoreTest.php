@@ -7,31 +7,24 @@ use SecondBrain\Telegram\Tests\TestCase;
 
 class TelegramInteractiveMessageStoreTest extends TestCase
 {
-    public function test_remembers_and_returns_message_id(): void
+    public function test_it_remembers_message_id_for_user(): void
     {
         TelegramInteractiveMessageStore::remember(55, 9001);
 
         $this->assertSame(9001, TelegramInteractiveMessageStore::get(55));
     }
 
-    public function test_should_sync_for_trading_navigation_callbacks(): void
+    public function test_callback_sync_follows_configured_prefixes(): void
     {
+        config()->set('telegram.interactive_callback_prefixes', ['app:', 'agent:task:']);
+
         $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('app:menu:start'));
-        $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('app:feature:trading'));
-        $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:alerts:menu'));
-        $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:alerts:toggle:BTCUSDT:1h'));
-        $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:alerts:instrument:0'));
-        $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:snapshot:menu'));
-        $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:snapshot:instrument:0'));
-        $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:snapshot:run:BTCUSDT:1h'));
-        $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:price:menu'));
-        $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:price:list'));
-        $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:stats:period:30d'));
-        $this->assertFalse(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:stats:menu'));
-        $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:price:wizard:direction:cross_up'));
-        $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:price:close:wizard:direction:cross_up'));
-        $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:p2p:list'));
-        $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:p2p:sub:12:view'));
-        $this->assertFalse(TelegramInteractiveMessageStore::shouldSyncFromCallback('trading:signal:1:watch'));
+        $this->assertTrue(TelegramInteractiveMessageStore::shouldSyncFromCallback('agent:task:12:view'));
+        $this->assertFalse(TelegramInteractiveMessageStore::shouldSyncFromCallback('agent:feedback:12:up'));
+    }
+
+    public function test_callback_sync_is_off_by_default(): void
+    {
+        $this->assertFalse(TelegramInteractiveMessageStore::shouldSyncFromCallback('app:menu:start'));
     }
 }

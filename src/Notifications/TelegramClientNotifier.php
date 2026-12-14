@@ -21,7 +21,7 @@ class TelegramClientNotifier implements ClientNotifierInterface
         $chatId = $this->resolveChatId($user);
         $replyMarkup = $this->buildReplyMarkup($message);
         $userId = $user->getId();
-        $canEditInPlace = $this->shouldEditInPlace($message) && ! $message->forceNewMessage;
+        $canEditInPlace = $message->editInPlace && ! $message->forceNewMessage;
 
         if ($canEditInPlace) {
             $messageId = TelegramInteractiveMessageStore::get($userId);
@@ -176,33 +176,5 @@ class TelegramClientNotifier implements ClientNotifierInterface
         }
 
         throw new RuntimeException('Cannot resolve Telegram chat id for user '.$user->getId());
-    }
-
-    private function shouldEditInPlace(ClientMessageDTO $message): bool
-    {
-        if ($message->editInPlace) {
-            return true;
-        }
-
-        foreach ((array) config('app.supported_locales', ['en']) as $locale) {
-            $marker = (string) __('trading.menu.greeting_marker', [], (string) $locale);
-            if ($marker !== '' && str_contains($message->text, $marker)) {
-                return true;
-            }
-        }
-
-        return str_contains($message->text, 'Choose section 👇')
-            || str_starts_with($message->text, 'P2P wizard (step ')
-            || str_starts_with($message->text, 'P2P wizard: confirm')
-            || str_starts_with($message->text, 'Price alert wizard (step ')
-            || str_starts_with($message->text, 'Price alert wizard: confirm')
-            || str_starts_with($message->text, 'Candle close alert wizard (step ')
-            || str_starts_with($message->text, 'Candle close alert wizard: confirm')
-            || str_starts_with($message->text, '🔔 Price cross alerts')
-            || str_starts_with($message->text, '📋 Price alerts:')
-            || str_starts_with($message->text, 'Available commands:')
-            || str_starts_with($message->text, '💸 B2B')
-            || str_starts_with($message->text, '📋 P2P subscriptions:')
-            || str_starts_with($message->text, 'P2P subscription wizard canceled.');
     }
 }

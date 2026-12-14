@@ -33,15 +33,20 @@ final class TelegramInteractiveMessageStore
         Cache::forget(self::key($userId));
     }
 
+    /**
+     * A button press on a message makes it the one later replies edit in place,
+     * when its callback data starts with a prefix from
+     * config('telegram.interactive_callback_prefixes').
+     */
     public static function shouldSyncFromCallback(string $callbackData): bool
     {
-        return str_starts_with($callbackData, 'app:')
-            || str_starts_with($callbackData, 'billing:')
-            || str_starts_with($callbackData, 'trading:alerts:')
-            || str_starts_with($callbackData, 'trading:snapshot:')
-            || str_starts_with($callbackData, 'trading:price:')
-            || str_starts_with($callbackData, 'trading:stats:period:')
-            || str_starts_with($callbackData, 'trading:p2p:');
+        foreach ((array) config('telegram.interactive_callback_prefixes', []) as $prefix) {
+            if ($prefix !== '' && str_starts_with($callbackData, (string) $prefix)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static function key(int $userId): string

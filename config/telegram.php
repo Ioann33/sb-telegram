@@ -16,4 +16,18 @@ return [
     |
     */
     'commands' => [],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Interactive messages
+    |--------------------------------------------------------------------------
+    |
+    | When the user presses an inline button whose callback data starts with
+    | one of these prefixes, that message becomes the target of later
+    | in-place edits (ClientMessageDTO::editInPlace). Empty: never.
+    |
+    | 'interactive_callback_prefixes' => ['app:', 'agent:task:'],
+    |
+    */
+    'interactive_callback_prefixes' => [],
 ];
