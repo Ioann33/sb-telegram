@@ -1,6 +1,6 @@
 {
     "name": "second-brain/telegram",
-    "description": "Interactive Telegram client for Second Brain",
+    "description": "Telegram Bot API integration for Laravel: webhook, update routing, notifier",
     "type": "library",
     "license": "MIT",
     "authors": [

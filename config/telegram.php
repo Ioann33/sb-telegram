@@ -3,6 +3,23 @@
 return [
     /*
     |--------------------------------------------------------------------------
+    | Bot connection
+    |--------------------------------------------------------------------------
+    */
+    'bot_token' => env('TELEGRAM_BOT_TOKEN', ''),
+    'base_url' => env('TELEGRAM_BASE_URL', 'https://api.telegram.org'),
+
+    // Telegram sends it in X-Telegram-Bot-Api-Secret-Token; empty disables the check.
+    'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET', ''),
+
+    // Used by `php artisan telegram:set-webhook`; empty: APP_URL/telegram/webhook.
+    'webhook_url' => env('TELEGRAM_WEBHOOK_URL', ''),
+
+    // Chat that receives support requests (optional support handlers).
+    'support_chat_id' => env('TELEGRAM_SUPPORT_CHAT_ID', ''),
+
+    /*
+    |--------------------------------------------------------------------------
     | Bot commands
     |--------------------------------------------------------------------------
     |
