@@ -50,6 +50,7 @@ class TelegramServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadRoutesFrom(__DIR__.'/../routes/webhook.php');
+        $this->loadTranslationsFrom(__DIR__.'/../lang', 'telegram');
 
         if ($this->app->runningInConsole()) {
             $this->commands([

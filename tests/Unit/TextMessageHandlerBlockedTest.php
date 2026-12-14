@@ -68,7 +68,7 @@ class TextMessageHandlerBlockedTest extends TestCase
             ->method('sendMessage')
             ->with(
                 424242,
-                __('trading.telegram.invalid_input', [], 'ru'),
+                '❌ Не понял сообщение.',
             );
 
         $blockGate = $this->createMock(UserBlockGateInterface::class);

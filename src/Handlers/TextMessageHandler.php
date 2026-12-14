@@ -11,9 +11,13 @@ use SecondBrain\Core\Contracts\UserLocaleResolverInterface;
 use SecondBrain\Core\Contracts\UserResolverInterface;
 use SecondBrain\Core\DTOs\UserActionDTO;
 use SecondBrain\Telegram\Clients\TelegramClient;
+use SecondBrain\Telegram\Support\TelegramBotCommands;
 
 class TextMessageHandler
 {
+    /** Action dispatched for plain text that is not a configured command. */
+    public const TEXT_ACTION = 'telegram:text';
+
     public function __construct(
         private readonly UserResolverInterface $userResolver,
         private readonly UserActionHandlerInterface $userActionHandler,
@@ -57,7 +61,7 @@ class TextMessageHandler
             return;
         }
 
-        if ($this->handleCommand($text, $user, $displayName)) {
+        if ($this->handleCommand($text, $user)) {
             return;
         }
 
@@ -67,20 +71,16 @@ class TextMessageHandler
 
         if ($this->userActionHandler->handle(new UserActionDTO(
             user: $user,
-            action: 'billing:txhash:text-input',
+            action: self::TEXT_ACTION,
             payload: $text,
         ))) {
-            return;
-        }
-
-        if ($this->handleWizardInput($text, $user)) {
             return;
         }
 
         $locale = $this->localeResolver->forRecipient($user);
         $this->telegramClient->sendMessage(
             $chatId,
-            (string) __('trading.telegram.invalid_input', [], $locale),
+            (string) __('telegram::messages.invalid_input', [], $locale),
         );
     }
 
@@ -98,80 +98,23 @@ class TextMessageHandler
         return isset($from['username']) ? '@'.$from['username'] : null;
     }
 
-    private function handleCommand(string $text, Identifiable $user, ?string $displayName): bool
+    private function handleCommand(string $text, Identifiable $user): bool
     {
-        $normalized = trim($text);
-        $commandToken = strtok($normalized, ' ');
-        $command = mb_strtolower((string) $commandToken);
-
-        return match ($command) {
-            '/start', '/menu' => $this->userActionHandler->handle(new UserActionDTO(
-                user: $user,
-                action: 'app:menu:start',
-                payload: $displayName,
-            )),
-            '/commands', '/help' => $this->userActionHandler->handle(new UserActionDTO(
-                user: $user,
-                action: 'app:menu:commands',
-            )),
-            '/trading' => $this->userActionHandler->handle(new UserActionDTO(
-                user: $user,
-                action: 'app:feature:trading',
-            )),
-            '/b2b' => $this->userActionHandler->handle(new UserActionDTO(
-                user: $user,
-                action: 'app:feature:b2b',
-            )),
-            '/p2p', '/p2p_sub' => $this->userActionHandler->handle(new UserActionDTO(
-                user: $user,
-                action: 'trading:p2p:wizard:start',
-            )),
-            '/p2p_list', '/p2p_subs' => $this->userActionHandler->handle(new UserActionDTO(
-                user: $user,
-                action: 'trading:p2p:list',
-            )),
-            '/price', '/price_alert' => $this->userActionHandler->handle(new UserActionDTO(
-                user: $user,
-                action: 'trading:price:menu',
-            )),
-            '/price_list', '/price_alerts' => $this->userActionHandler->handle(new UserActionDTO(
-                user: $user,
-                action: 'trading:price:list',
-            )),
-            default => false,
-        };
-    }
-
-    private function handleWizardInput(string $text, Identifiable $user): bool
-    {
-        if ($this->userActionHandler->handle(new UserActionDTO(
-            user: $user,
-            action: 'app:contact:text-input',
-            payload: $text,
-        ))) {
-            return true;
+        if (! str_starts_with($text, '/')) {
+            return false;
         }
 
-        if ($this->userActionHandler->handle(new UserActionDTO(
-            user: $user,
-            action: 'trading:price:close:wizard:text-input',
-            payload: $text,
-        ))) {
-            return true;
-        }
+        [$command, $arguments] = array_pad(explode(' ', $text, 2), 2, '');
+        $action = TelegramBotCommands::actionFor($command);
 
-        if ($this->userActionHandler->handle(new UserActionDTO(
-            user: $user,
-            action: 'trading:price:wizard:text-input',
-            payload: $text,
-        ))) {
-            return true;
+        if ($action === null) {
+            return false;
         }
 
         return $this->userActionHandler->handle(new UserActionDTO(
             user: $user,
-            action: 'trading:p2p:wizard:text-input',
-            payload: $text,
+            action: $action,
+            payload: trim($arguments) !== '' ? trim($arguments) : null,
         ));
     }
 }
