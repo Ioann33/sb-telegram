@@ -11,7 +11,6 @@ use SecondBrain\Core\Contracts\UserLocaleResolverInterface;
 use SecondBrain\Core\Contracts\UserResolverInterface;
 use SecondBrain\Core\DTOs\UserActionDTO;
 use SecondBrain\Telegram\Clients\TelegramClient;
-use SecondBrain\Telegram\Support\TelegramFeatureMenu;
 
 class TextMessageHandler
 {
@@ -63,10 +62,6 @@ class TextMessageHandler
         }
 
         if ($this->supportUserReplyHandler?->handle($user, $message)) {
-            return;
-        }
-
-        if ($this->handleFeatureButton($text, $user)) {
             return;
         }
 
@@ -145,23 +140,6 @@ class TextMessageHandler
             )),
             default => false,
         };
-    }
-
-    private function handleFeatureButton(string $text, Identifiable $user): bool
-    {
-        $action = TelegramFeatureMenu::actionForLabel(
-            $text,
-            $this->localeResolver->supportedLocales(),
-        );
-
-        if ($action === null) {
-            return false;
-        }
-
-        return $this->userActionHandler->handle(new UserActionDTO(
-            user: $user,
-            action: $action,
-        ));
     }
 
     private function handleWizardInput(string $text, Identifiable $user): bool

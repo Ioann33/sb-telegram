@@ -4,7 +4,7 @@ namespace SecondBrain\Telegram\Console;
 
 use Illuminate\Console\Command;
 use SecondBrain\Telegram\Clients\TelegramClient;
-use SecondBrain\Telegram\Support\TelegramFeatureMenu;
+use SecondBrain\Telegram\Support\TelegramBotCommands;
 
 class TelegramSetCommandsCommand extends Command
 {
@@ -14,7 +14,7 @@ class TelegramSetCommandsCommand extends Command
 
     public function handle(TelegramClient $telegramClient): int
     {
-        $commands = TelegramFeatureMenu::botCommands();
+        $commands = TelegramBotCommands::all();
 
         if ($commands === []) {
             $this->error('No commands configured in telegram.commands.');

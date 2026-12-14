@@ -3,26 +3,6 @@
 return [
     /*
     |--------------------------------------------------------------------------
-    | Feature menu (reply keyboard on /start)
-    |--------------------------------------------------------------------------
-    */
-    'menu' => [
-        'features' => [
-            ['label' => '📈 Trading', 'action' => 'app:feature:trading'],
-            ['label' => '💸 B2B', 'action' => 'app:feature:b2b'],
-            ['label' => '⚙️ Settings', 'action' => 'app:settings:menu'],
-            ['label' => '🙋‍♀️ Support', 'action' => 'app:contact:menu'],
-            ['label' => 'ℹ️ About', 'action' => 'app:about:menu'],
-        ],
-        'keyboard' => [
-            ['app:feature:trading', 'app:feature:b2b'],
-            ['app:settings:menu', 'app:contact:menu'],
-            ['app:about:menu'],
-        ],
-    ],
-
-    /*
-    |--------------------------------------------------------------------------
     | Bot commands (Telegram Menu button)
     |--------------------------------------------------------------------------
     */
